@@ -1,0 +1,160 @@
+/* course pages, tooltip, toasts */
+
+/* ============================== course page ============================== */
+
+.course-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    padding: 6px 10px 6px 6px;
+    margin-left: -6px;
+    border-radius: 8px;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.course-back:hover {
+    background-color: rgba(128, 128, 128, 0.2);
+}
+
+/* description + details on the left, grades/majors/subject on the right */
+.course-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 64px;
+    padding-top: 28px;
+}
+
+.course-title {
+    font-size: 28px;
+}
+
+.course-subtitle {
+    font-size: 16px;
+}
+
+/* "link copied" toast: dark pill, info icon on the left, x on the right */
+.link-toast {
+    background-color: #2a2a2c !important;
+    color: #f2f2f2 !important;
+    border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    gap: 14px !important;
+    font-size: 14px !important;
+    font-family: var(--font) !important;   /* sonner uses the system font otherwise */
+}
+
+/* sonner sets its own weight on the title, so hit the inner text too */
+.link-toast,
+.link-toast [data-content],
+.link-toast [data-title],
+.link-toast [data-description] {
+    font-weight: 400 !important;
+}
+
+
+.link-toast [data-icon] {
+    color: #a1a1a6;
+}
+
+/* sonner parks the x in the top left corner, move it into the row on the right */
+.link-toast [data-close-button] {
+    position: static !important;
+    transform: none !important;
+    order: 3;
+    margin-left: auto;
+    width: 24px;
+    height: 24px;
+    background: transparent !important;
+    border: none !important;
+    color: #f2f2f2 !important;
+    opacity: 1 !important;
+}
+
+.link-toast [data-close-button] svg {
+    width: 16px;
+    height: 16px;
+}
+
+.related-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+    width: 100%;
+}
+
+.related-course {
+    padding: 16px 8px;
+    margin: 0 -8px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.related-course:hover {
+    background-color: rgba(128, 128, 128, 0.12);
+}
+
+/* phones: everything in one column */
+@media (max-width: 47.99em) {
+    .course-columns,
+    .related-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .related-grid {
+        gap: 0;
+    }
+
+    .course-back {
+        margin-bottom: 20px;
+    }
+
+    .course-title {
+        font-size: 22px;
+    }
+
+    .course-subtitle {
+        font-size: 14px;
+    }
+}
+
+
+/* ============================== tooltip ============================== */
+
+/* dark in both modes instead of radix's inverted gray */
+.rt-TooltipContent {
+    background-color: var(--hover_color) !important;
+    border: none;
+}
+
+.rt-TooltipText {
+    color: #ffffff !important;
+}
+
+/* arrow is an svg, so fill instead of background */
+.rt-TooltipArrow {
+    fill: var(--hover_color) !important;
+}
+
+
+/* undo / action button: a step lighter than the toast, no border */
+.link-toast [data-button] {
+    background: #3a3a3d !important;
+    color: #f2f2f2 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    height: 28px !important;
+    padding: 0 10px !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+}
+
+.link-toast [data-button]:hover {
+    background: #444448 !important;
+}

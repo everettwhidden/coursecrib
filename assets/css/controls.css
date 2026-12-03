@@ -1,0 +1,143 @@
+/* shared controls: chips, toolbar buttons, search bar */
+
+/* =============================== chips ===============================
+   pill toggles for plan credits and explore filters */
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background-color: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.chip:hover {
+    background-color: rgba(128, 128, 128, 0.15);
+}
+
+/* has the credit, same blue as the nav underline */
+.chip.on {
+    color: var(--accent);
+    background-color: rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.5);
+}
+
+
+/* ========================== toolbar buttons ========================== */
+
+.toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    background-color: var(--lighter-aa-blue);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* grey mixed into the button color, same as the explore cards */
+.toolbar-btn:hover {
+    background-color: color-mix(in srgb, var(--lighter-aa-blue) 88%, grey 12%);
+}
+
+/* match the search bar height on explore */
+.explore-main .toolbar-btn {
+    height: 40px;
+}
+
+/* short "Search" placeholder version, swapped in under 768px */
+.search-short {
+    display: none !important;
+}
+
+/* icon-only sort menu, swapped in under 768px */
+.sort-icon {
+    display: none;
+}
+
+.sort-full,
+.sort-icon {
+    flex-shrink: 0;
+}
+
+/* no blue focus ring when the sort icon is tapped */
+.sort-icon .toolbar-btn:focus,
+.sort-icon .toolbar-btn:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+/* sort menu, same look as the mobile nav menu */
+.sort-menu {
+    background-color: var(--lighter-aa-blue);
+    box-shadow: none;
+    border: 1px solid var(--border);
+    min-width: 160px;
+}
+
+.sort-menu [role="menuitem"] {
+    height: 40px;
+    font-size: 15px;
+    padding: 0 12px;
+    color: var(--text);
+}
+
+.sort-menu [role="menuitem"][data-highlighted] {
+    background-color: rgba(128, 128, 128, 0.15);
+    color: var(--text);
+}
+
+/* sort dropdown in the explore toolbar. sized to its text with the arrow right
+   after it (.reflex-dropdown-select forces 100% width otherwise) */
+.explore-toolbar .reflex-dropdown-select {
+    height: 40px !important;
+    width: auto !important;
+    flex-shrink: 0;
+    border: none !important;
+    justify-content: flex-start;
+    gap: 6px;
+}
+
+/* sidebar toggle looks pressed while its sidebar is open (auto = open on desktop) */
+.plan-sidebar.open + .plan-main .sidebar-btn,
+.plan-sidebar.auto + .plan-main .sidebar-btn,
+.explore-sidebar.open + .explore-main .sidebar-btn,
+.explore-sidebar.auto + .explore-main .sidebar-btn {
+    background-color: color-mix(in srgb, var(--lighter-aa-blue) 80%, grey 20%);
+}
+
+/* filters are on, same blue as the nav underline */
+.toolbar-btn.has-filters {
+    color: var(--accent);
+}
+
+/* explore search bar: no border at rest, blue glow while typing.
+   radix draws its border as an inset shadow and focus as an outline */
+.search-bar {
+    box-shadow: none !important;
+    transition: box-shadow 0.15s ease;
+}
+
+.search-bar:focus-within {
+    outline: none !important;
+    box-shadow: 0 0 0 0.5px rgba(59, 130, 246, 0.7) !important;
+}
+
+/* radix can also outline the inner input, kill it so there's only one ring */
+.search-bar input:focus,
+.search-bar input:focus-visible {
+    outline: none !important;
+}

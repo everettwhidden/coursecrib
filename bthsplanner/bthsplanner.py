@@ -4,7 +4,18 @@ import reflex as rx
 from bthsplanner.pages import hide_watermark_style
 
 app = rx.App(
-    stylesheets=["/style.css"],
+    # order matters: later files win ties. base first, responsive last
+    stylesheets=[
+        "/css/base.css",
+        "/css/plan.css",
+        "/css/controls.css",
+        "/css/nav.css",
+        "/css/home.css",
+        "/css/explore.css",
+        "/css/course.css",
+        "/css/help.css",
+        "/css/responsive.css",
+    ],
     style=hide_watermark_style,
     theme=rx.theme(appearance="light"),
     head_components=[
