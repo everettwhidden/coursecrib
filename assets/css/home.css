@@ -1,0 +1,242 @@
+/* home page: hero, board image, about */
+
+/* ============================= home page =============================
+   same layout everywhere. phones: building full width along the bottom.
+   desktop (see the min-width query): building in the bottom right corner */
+
+/* hero layout is plain flexbox, no absolute positioning.
+   phones (under 768px, where the bottom tabs show): text, then the board under it.
+   768px and up: side by side, see the min-width query further down */
+.home-mobile-hero {
+    position: relative;
+    overflow: visible;   /* board can hang past the bottom, .home-top clips the sides */
+    width: 100%;
+    height: auto;   /* only as tall as the content, so about starts right after */
+    background: transparent;   /* .home-top has the color, grid shows through */
+    display: flex;
+    flex-direction: column;
+    align-items: center;   /* phones: text block and board both centered */
+    gap: 32px;
+    padding: 48px 24px 56px;
+    box-sizing: border-box;
+}
+
+/* phones: center everything inside the text block too. the tablet/desktop
+   query below puts it back to left aligned */
+@media (max-width: 47.99em) {
+    .home-hero-text {
+        align-items: center !important;   /* beats the vstack's inline align */
+        text-align: center;
+    }
+
+    .home-phrase {
+        margin: 0 auto;
+    }
+
+    .home-hero-text .rt-Flex {
+        justify-content: center;
+    }
+
+    /* board sits a little right of center, feels less stiff than dead center */
+    .home-drawing {
+        transform: translateX(10%);
+    }
+}
+
+/* wraps the hero */
+.home-top {
+    position: relative;
+    background-color: var(--illini-blue);
+    /* clip only sideways so the drawing off the right edge doesn't cause a
+       horizontal scrollbar, but it can still hang down into the about section */
+    overflow-x: clip;
+}
+
+/* "I'm feeling kind today" link above the feedback pill */
+.kind-link {
+    color: var(--accent) !important;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+.kind-link:hover {
+    text-decoration: underline !important;
+    text-underline-offset: 3px;
+}
+
+/* about text draws above anything hanging off the hero */
+.home-about {
+    position: relative;
+    z-index: 1;
+    /* a shade off the page color, so the switch from hero to about reads as a
+       new section without a hard divider line */
+    background-color: var(--lighter-aa-blue);
+}
+
+
+
+.home-hero-text {
+    position: relative;
+    z-index: 1;
+}
+
+/* bullet list under the hero phrase */
+/* icon on the left instead of a bullet dot */
+.home-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+}
+
+/* counts in the bullets */
+.home-num {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.home-phrase {
+    font-family: var(--font-brand);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);   /* top of the gradient is the page color, so follow the theme */
+    max-width: 280px;
+}
+
+/* hero buttons: small radius, not pills. primary is the accent blue,
+   secondary is a light tint of the text color so it follows the theme */
+.home-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 18px;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.home-btn.primary {
+    color: #fff;
+    background-color: var(--accent);
+}
+
+.home-btn.secondary {
+    color: var(--text);
+    background-color: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+@media (hover: hover) {
+    .home-btn.primary:hover {
+        background-color: color-mix(in srgb, var(--accent) 85%, black);
+    }
+
+    .home-btn.secondary:hover {
+        background-color: color-mix(in srgb, var(--text) 15%, transparent);
+    }
+
+    .home-btn.primary:hover svg {
+        transform: translateX(3px);
+    }
+}
+
+.home-btn svg {
+    transition: transform 0.15s ease;
+}
+
+/* plan board image (assets/board_dark.svg / board_light.svg).
+   stacked (phones): fixed size, about what it is right when it wraps at 768px,
+   so it never shrinks further. tiny phones just crop the right edge (.home-top clips) */
+.home-drawing {
+    position: relative;
+    flex: 0 0 auto;
+    width: 350px;
+    aspect-ratio: 830 / 560;   /* board_*.svg */
+    pointer-events: none;
+}
+
+.home-drawing img {
+    width: 100%;
+    height: 100%;
+}
+
+/* show the image that matches the theme */
+.plan-cards-light,
+.light .plan-cards-dark {
+    display: none;
+}
+
+.light .plan-cards-light {
+    display: block;
+}
+
+/* home buttons + their links: no box when tapped/clicked, any focus state */
+.home-mobile-hero a,
+.home-mobile-hero button,
+.home-mobile-hero a:focus,
+.home-mobile-hero button:focus,
+.home-mobile-hero a:focus-visible,
+.home-mobile-hero button:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+
+/* home, 768px and up: bigger type everywhere */
+@media (min-width: 48em) {
+    .home-phrase {
+        font-size: 40px;
+        max-width: 480px;
+    }
+
+    .home-bullets {
+        font-size: 16px;
+    }
+}
+
+/* 768px and up: laid out like linkedin's hero. content sits in a centered
+   1400px column, text pinned to its left edge, board to its right edge, both
+   top-aligned close under the nav. as the window narrows, the side margins and
+   the gap shrink first, then the text column narrows and wraps, and the board
+   scales with the window (40vw) down to 350px at 768px. below 768 it wraps under
+   the text at that same 350px (base rules above) */
+@media (min-width: 48em) {
+    .home-mobile-hero {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: clamp(24px, 5vw, 96px);
+        /* lopsided on purpose: more room on the text's left, the board sits close
+           to the right edge. left grows on very wide screens so things don't drift
+           too far apart */
+        padding: 64px clamp(16px, 2vw, 32px) 72px max(clamp(24px, 7vw, 120px), calc((100% - 1400px) / 2));
+    }
+
+    .home-hero-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 580px;
+    }
+
+    .home-drawing {
+        width: clamp(350px, 50vw, 740px);
+    }
+
+    /* bigger headline like linkedin's, steps down on narrow tablets */
+    .home-phrase {
+        font-size: clamp(28px, 3vw, 44px);
+        max-width: none;
+    }
+}

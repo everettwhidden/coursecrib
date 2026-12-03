@@ -1,0 +1,133 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+/* fonts live here. --font-brand is just the logo and home hero, --font is everything else */
+:root {
+    --font-brand: "Manrope", system-ui, sans-serif;
+    --font: "Inter", system-ui, sans-serif;
+}
+
+.brand-font {
+    font-family: var(--font-brand) !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+}
+
+/* ========================= light / dark mode ========================= */
+
+:root, .dark {
+    --illini-blue: #171a1e;
+    --lighter-aa-blue: #1e2328;
+    --text: #fafafa;
+    --text-dim: rgb(220, 220, 220);
+    --border: #363a44;
+    --english_color: rgb(235, 192, 0);
+    --history_color: #640cf1;
+    --science_color: rgb(0, 171, 46);
+    --math_color: rgb(0, 121, 249);
+    --lang_color: rgb(233, 97, 0);
+    --req_courses: rgb(210, 17, 91);
+    --elective_color: #00e5ff;
+    --gym_lunch_color: #5e5e5e;
+    --gradient: #1D40AE;
+    --hover_color: #383838;
+    --accent: #3b82f6;   /* the one blue: selected, active, and hovered links */
+    --nav_height : 52px;   /* full nav bar height, sidebars and panels sit right below it */
+}
+
+.light {
+    --illini-blue: #f8f8f8;
+    --lighter-aa-blue: #ffffff;
+    --text: #050505;
+    --text-dim: rgb(35, 36, 39);
+    --border: #e2e5ee;
+    --english_color: rgb(234, 194, 17);
+    --history_color: #a53effdb;
+    --science_color: rgb(41, 210, 86);
+    --math_color: rgb(7, 127, 255);
+    --lang_color: rgb(237, 119, 23);
+    --req_courses: rgb(205, 16, 88);
+    --elective_color: #00b4d8;
+    --gym_lunch_color: #6b6767a3;
+    --gradient: #3C81F6;
+    --hover_color: #1e1e1e;
+    --accent: #3b82f6;
+    --nav_height : 52px;   /* full nav bar height, sidebars and panels sit right below it */
+}
+    
+
+/* theme swap is instant, raise the 0s to fade */
+* {
+    transition: background-color 0s ease, color 0s ease, border-color 0s ease;
+}
+
+/* =============================== base =============================== */
+
+body {
+    background-color: var(--illini-blue);
+    color: var(--text);
+    font-family: var(--font);
+}
+.radix-themes {
+    --default-font-family: var(--font);
+    --heading-font-family: var(--font);
+}
+
+/* reserve scrollbar space so pages don't shift between short and tall.
+   tap highlight off everywhere, phones flash a box over anything tapped otherwise */
+html {
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* inherited isn't always enough, some components set their own, so force it on
+   anything tappable */
+a,
+button,
+[role="button"] {
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+/* no focus ring after a click or tap. keyboard focus (tab key) still shows one
+   since that's :focus-visible */
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* phones/tablets: no focus ring or tap box on links and buttons at all,
+   even focus-visible (radix links and next's page change can trigger it).
+   desktop keeps keyboard focus rings */
+@media (hover: none) {
+    a,
+    a *,
+    button,
+    button *,
+    [role="button"],
+    a:focus,
+    a:focus-visible,
+    a:active,
+    button:focus,
+    button:focus-visible,
+    button:active,
+    [role="button"]:focus,
+    [role="button"]:focus-visible,
+    .rt-Link:focus-visible {
+        outline: none !important;
+        -webkit-tap-highlight-color: transparent !important;
+        -webkit-touch-callout: none;
+    }
+
+    a:focus,
+    a:focus-visible,
+    button:focus,
+    button:focus-visible {
+        box-shadow: none !important;
+    }
+}
+
+/* radix pads body when a dropdown/modal opens, the gutter already covers it */
+html body[data-scroll-locked] {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+}

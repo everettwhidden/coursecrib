@@ -1,0 +1,483 @@
+/* plan page: course cards, dropdowns, sidebars, add course panel */
+
+/* =========================== course cards =========================== */
+
+.card-spacing-wrapper {
+    margin-bottom: 0px !important;
+    display: block;
+    width: 100%;
+}
+
+/* shared by static cards and dropdown cards */
+.course-card,
+.dropdown-card-wrapper {
+    box-sizing: border-box;
+    background-color: var(--illini-blue);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-height: 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.toggle-card .course-card,
+.toggle-card .dropdown-card-wrapper {
+    padding-right: 44px;
+}
+
+.course-card:hover,
+.dropdown-card-wrapper:hover {
+    transform: translateY(-2px);
+    border-color: #4683e5;
+}
+
+.card-label {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.card-title {
+    font-size: 15px;
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+
+/* ============================ dropdowns ============================ */
+
+.reflex-dropdown-select {
+    width: 100% !important;
+    margin: 0 !important;
+    cursor: pointer;
+    font-family: var(--font) !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    color: var(--text) !important;
+    padding: 0px 24px 0px 0px !important;
+    line-height: 1.2 !important;
+    height: auto !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+}
+
+.lang-select-bold {
+    --font-weight-regular: 700 !important;
+}
+
+/* popup menu */
+.rt-SelectContent {
+    font-size: 16px !important;
+    min-width: 180px !important;
+    max-width: 280px !important;
+}
+
+/* options in the popup, rows grow and wrap with long names */
+.rt-SelectItem {
+    padding: 10px 22px !important;
+    font-size: 16px !important;
+    height: auto !important;
+    min-height: var(--select-item-height, 36px) !important;
+    line-height: 1.3 !important;
+    white-space: normal !important;
+}
+
+.rt-SelectContent .rt-SelectItem:hover,
+.rt-SelectContent .rt-SelectItem[data-highlighted] {
+    background-color: var(--border) !important;
+    color: var(--text) !important;
+}
+
+/* dropdown text inside cards matches the static card titles */
+.dropdown-card-wrapper button,
+.dropdown-card-wrapper span {
+    font-family: var(--font) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--text) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* arrow stays next to the text */
+.dropdown-card-wrapper .rt-SelectTrigger {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    text-align: left;
+    justify-content: flex-start;
+    gap: 6px;
+}
+
+.dropdown-card-wrapper .rt-SelectTriggerInner {
+    white-space: normal;
+}
+
+/* grey border instead of the blue focus glow */
+.dropdown-card-wrapper .rt-SelectTrigger:focus,
+.dropdown-card-wrapper .rt-SelectTrigger:focus-within,
+.dropdown-card-wrapper .rt-SelectTrigger[data-state="open"] {
+    border-color: var(--border) !important;
+    box-shadow: 0 0 0 1px var(--border) !important;
+    outline: none !important;
+}
+
+/* text-colored tint, lightens in dark mode and darkens in light mode */
+@media (hover: hover) {
+    .dropdown-card-wrapper .rt-SelectTrigger:hover {
+        background-color: color-mix(in srgb, var(--text) 10%, transparent);
+    }
+}
+
+
+/* ============================= sidebars =============================
+   plan + explore share these. python sets one of:
+   auto = screen width decides, open = user opened, closed = user closed */
+
+/* one width for both sidebars and the nav extension behind the logo */
+:root {
+    --sidebar-width: 256px;
+}
+
+.plan-sidebar,
+.explore-sidebar {
+    width: var(--sidebar-width);
+    transition: width 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* closed takes no space, the toolbar button reopens it */
+.plan-sidebar.closed,
+.explore-sidebar.closed {
+    width: 0;
+    border-right-color: transparent !important;
+}
+
+/* sidebar color continues up into the nav bar behind the logo, so the logo
+   looks like it's inside the sidebar. -1px covers the nav's bottom border there */
+.top-nav::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    z-index: -1;
+    background-color: var(--lighter-aa-blue);
+    border-right: 0.5px solid var(--border);
+    transition: width 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body:has(.plan-sidebar.open) .top-nav::before,
+body:has(.plan-sidebar.auto) .top-nav::before,
+body:has(.explore-sidebar.open) .top-nav::before,
+body:has(.explore-sidebar.auto) .top-nav::before {
+    width: var(--sidebar-width);
+}
+
+/* fixed width so content doesn't rewrap while sliding */
+.plan-sidebar-inner,
+.explore-sidebar-inner {
+    width: var(--sidebar-width);
+}
+
+.sidebar-content {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.15s ease;
+}
+
+.closed .sidebar-content {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* dimmed page behind an open sidebar, phones only (see small screens) */
+.sidebar-backdrop {
+    display: none;
+}
+
+.plan-main,
+.explore-main {
+    min-width: 0;
+}
+
+/* plan page: 4 year columns side by side. when the screen can't fit them at
+   --plan_col_min each, this box scrolls left/right instead of wrapping */
+:root {
+    --plan_col_min: 200px;
+}
+
+/* phones: shrink the whole grid (text, cards, everything) so 2 columns fit
+   on an iphone. zoom also scales the 200px min, so it's 170px on screen */
+@media (max-width: 500px) {
+    .plan-grid,
+    .plan-disclaimer {
+        zoom: 0.85;
+    }
+}
+
+.plan-grid-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+}
+
+.plan-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(var(--plan_col_min), 1fr));
+    gap: 12px;
+}
+
+
+/* ========================== add course panel ==========================
+   right side of the plan page on desktop, bottom sheet on phones */
+
+:root {
+    --library-width: 380px;
+}
+
+.library-panel {
+    position: sticky;
+    top: var(--nav_height);
+    height: calc(100vh - var(--nav_height));
+    align-self: flex-start;
+    flex-shrink: 0;
+    overflow: hidden;
+    width: var(--library-width);
+    background-color: var(--lighter-aa-blue);
+    border-left: 0.5px solid var(--border);
+    transition: width 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* when the year columns are cut off and scroll sideways, run the grid right up to
+   the panel instead of stopping at the page padding. -32px cancels plan-main's
+   right padding. "overflowing" is set by a script in bthsplanner.py */
+body:has(.library-panel.open) .plan-grid-scroll.overflowing {
+    margin-right: -32px;
+    width: calc(100% + 32px);
+}
+
+/* gap after senior when scrolled all the way right, so it doesn't hug the panel.
+   padding on the scroll box gets ignored when grid columns spill out of it, so
+   the grid itself is made wide enough for 4 min-width columns + 3 gaps + the margin */
+body:has(.library-panel.open) .plan-grid-scroll.overflowing .plan-grid {
+    box-sizing: border-box;
+    min-width: calc(4 * var(--plan_col_min) + 3 * 12px + 24px);
+    padding-right: 24px;
+}
+
+/* closed takes no space */
+.library-panel.closed {
+    width: 0;
+    border-left-color: transparent;
+}
+
+/* fixed width so the content doesn't rewrap while it slides */
+.library-inner {
+    width: var(--library-width);
+    opacity: 1;
+    transition: opacity 0.15s ease;
+}
+
+.library-panel.closed .library-inner {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* phones only */
+.library-backdrop,
+.library-grabber {
+    display: none;
+}
+
+/* subject dropdown in the panel: no border, page color so it stands out like the
+   search bar. !important beats the inline styles from filter_dropdown */
+.library-subject {
+    border: none !important;
+    background-color: var(--illini-blue) !important;
+}
+
+/* while export.js takes the plan picture: no "adding to this year" outline and no
+   dropdown arrows. transition off so the outline is gone instantly, not mid-fade */
+.exporting .year-col {
+    transition: none !important;
+}
+
+.exporting .year-col.target {
+    box-shadow: none !important;
+}
+
+.exporting .plan-grid .rt-SelectIcon {
+    display: none;
+}
+
+/* year switcher: no divider lines between the years, the highlight is enough */
+.library-years .rt-SegmentedControlItemSeparator {
+    display: none;
+}
+
+.library-row {
+    padding: 12px 0;
+    border-bottom: 0.5px solid var(--border);
+}
+
+.library-row.dimmed {
+    opacity: 0.55;
+}
+
+.library-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    background-color: rgba(59, 130, 246, 0.12);
+    cursor: pointer;
+}
+
+.library-add-btn:hover {
+    background-color: rgba(59, 130, 246, 0.22);
+}
+
+.library-show-more {
+    padding: 14px 0;
+    border: none;
+    background: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+/* bottom of each year column: how much room is left, opens the panel */
+.open-slot {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--accent);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.open-slot:hover {
+    background-color: rgba(59, 130, 246, 0.08);
+    border-color: rgba(59, 130, 246, 0.5);
+}
+
+.open-slot.active {
+    border-style: solid;
+    border-color: var(--accent);
+    background-color: rgba(59, 130, 246, 0.12);
+}
+
+.open-slot-count {
+    color: var(--text-dim);
+    padding-left: 20px;   /* lines up under "Add course", past the plus */
+}
+
+.open-slot.full {
+    justify-content: center;
+    color: var(--text-dim);
+    cursor: default;
+}
+
+.open-slot.full:hover {
+    background-color: transparent;
+    border-color: var(--border);
+}
+
+/* the year the panel is adding to */
+.year-col {
+    transition: box-shadow 0.15s ease;
+}
+
+/* inset so it's drawn inside the column. the grid's scroll box clips anything
+   outside it, which was cutting off the top of the outline */
+.year-col.target {
+    box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+@media (max-width: 600px) {
+    /* slides up from the bottom like an ios sheet, covers the tab bar.
+       full width the whole time and moved off screen when closed */
+    .library-panel,
+    .library-panel.closed {
+        position: fixed;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 85dvh;
+        z-index: 300;
+        border-left: none;
+        border-top: 0.5px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        background-color: var(--illini-blue);
+        transform: translateY(100%);
+        transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: transform;
+    }
+
+    .library-panel.open {
+        transform: translateY(0);
+    }
+
+    /* stays visible while it slides away */
+    .library-inner,
+    .library-panel.closed .library-inner {
+        width: 100%;
+        height: calc(100% - 17px) !important;
+        opacity: 1;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .library-grabber {
+        display: block;
+        width: 36px;
+        height: 5px;
+        margin: 8px auto 4px;
+        border-radius: 3px;
+        background-color: var(--border);
+    }
+
+    .library-backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 290;
+        background-color: rgba(0, 0, 0, 0.3);
+    }
+
+    /* page behind doesn't scroll while the sheet is up */
+    html:has(.library-panel.open) {
+        overflow: hidden;
+    }
+
+    /* the sheet is the page color on phones, so flip the search bar to stand out.
+       !important beats the inline color */
+    .library-search,
+    .library-subject {
+        background-color: var(--lighter-aa-blue) !important;
+    }
+}

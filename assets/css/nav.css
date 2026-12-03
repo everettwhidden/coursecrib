@@ -1,0 +1,101 @@
+/* bottom tab bar (phones) */
+
+/* ============================ bottom tabs ============================
+   floating pill along the bottom on phones/small tablets, replaces the nav links.
+   same pill in a browser tab and the home screen app, only the gap under it changes */
+
+/* browser tab: the browser's own toolbar (safari's floating address bar) already
+   clears the home bar and fixed stuff sits above it, so just a small gap */
+:root {
+    --tabs_height: 56px;
+    --tabs_bottom_gap: 10px;
+}
+
+/* home screen app: no browser toolbar, so float above the iphone home bar.
+   env() is 0 unless the site uses viewport-fit=cover, so 20px is the floor.
+   "standalone" class gets added by the script in bthsplanner.py */
+html.standalone {
+    --tabs_bottom_gap: max(env(safe-area-inset-bottom), 20px);
+}
+
+.bottom-tabs {
+    display: none;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: var(--tabs_bottom_gap);
+    z-index: 100;
+    height: var(--tabs_height);
+    padding: 0 5px;
+    align-items: center;
+    border-radius: 999px;
+    /* see-through so the page blurs behind it as you scroll */
+    background-color: color-mix(in srgb, var(--illini-blue) 80%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    border: 0.5px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+.bottom-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: calc(100% - 10px);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
+    text-decoration: none;
+}
+
+/* no tap flash, focus box, or radix link blue when tapping a tab.
+   !important beats radix's link colors on hover/active */
+.bottom-tab,
+.bottom-tab:hover,
+.bottom-tab:active {
+    -webkit-tap-highlight-color: transparent;
+    color: var(--text-dim) !important;
+    text-decoration: none !important;
+}
+
+/* kill every kind of tap/focus box on anything inside the tabs.
+   not the bar itself, that keeps its shadow */
+.bottom-tabs *,
+.bottom-tabs *:focus,
+.bottom-tabs *:focus-visible,
+.bottom-tabs *:active {
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none;
+    outline: none !important;
+    box-shadow: none !important;
+    user-select: none;
+}
+
+/* current page: full text color (white in dark, black in light), bolder icon,
+   and a soft bubble behind it inside the pill */
+.bottom-tab.active,
+.bottom-tab.active:hover,
+.bottom-tab.active:active {
+    color: var(--text) !important;
+    background-color: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+/* map is open lines (filling it would hide the folds), so just bolder */
+.tab-map.active svg {
+    stroke-width: 2.75;
+}
+
+/* house + telescope: filled versions are their own svgs in navigation.py */
+
+/* info: fill the circle, the "i" flips to the bar color */
+.tab-info.active svg circle {
+    fill: currentColor;
+}
+
+.tab-info.active svg path {
+    stroke: var(--illini-blue);
+}

@@ -1,0 +1,223 @@
+/* phone / small screen overrides for several pages. loaded last so they win */
+
+/* phones and small tablets (under 768px): bottom tabs, compact toolbar.
+   matches reflex's sm breakpoint the nav uses in navigation.py */
+@media (max-width: 47.99em) {
+    /* about reads like a paragraph on phones, contact stays centered.
+       desktop keeps the original about */
+    .home-about {
+        padding: 28px 18px 32px !important;
+    }
+
+    .home-about-title {
+        align-self: stretch;
+        text-align: left;
+        font-size: 18px !important;
+        margin-bottom: 0 !important;
+    }
+
+    .home-about-text {
+        align-self: stretch;
+        text-align: left !important;
+        font-size: 13px !important;
+        font-weight: 400 !important;
+        line-height: 1.6 !important;
+        color: var(--text-dim);
+        margin-bottom: 0 !important;
+    }
+
+    .bottom-tabs {
+        display: flex;
+    }
+
+    /* room at the bottom so the tabs don't cover the end of the page,
+       plus a little extra since the pill floats */
+    body {
+        padding-bottom: calc(var(--tabs_height) + var(--tabs_bottom_gap) + 12px);
+    }
+
+    /* toolbar goes icon-only so the search bar keeps its room */
+    .toolbar-label {
+        display: none;
+    }
+
+    /* toolbar buttons on phones (options, export, filters, sort): just the icon,
+       no box at rest. the grey box still shows on hover and while open */
+    .toolbar-btn.icon-only-btn,
+    .plan-sidebar.auto + .plan-main .toolbar-btn.icon-only-btn,
+    .explore-sidebar.auto + .explore-main .toolbar-btn.icon-only-btn {
+        background-color: transparent;
+        padding: 0 8px;
+    }
+
+    /* hover only on real mice, phones would keep it stuck on after a tap */
+    @media (hover: hover) {
+        .toolbar-btn.icon-only-btn:hover {
+            background-color: color-mix(in srgb, var(--lighter-aa-blue) 88%, grey 12%);
+        }
+    }
+
+    /* same pressed look as the full buttons while the sidebar is open */
+    .plan-sidebar.open + .plan-main .toolbar-btn.icon-only-btn.sidebar-btn,
+    .explore-sidebar.open + .explore-main .toolbar-btn.icon-only-btn.sidebar-btn {
+        background-color: color-mix(in srgb, var(--lighter-aa-blue) 80%, grey 20%);
+    }
+
+    /* bigger icons since there's no text next to them, same size as the bottom tabs */
+    .toolbar-btn.icon-only-btn svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .sort-full {
+        display: none;
+    }
+
+    .search-full {
+        display: none !important;
+    }
+
+    .search-short {
+        display: flex !important;
+    }
+
+    .sort-icon {
+        display: block;
+    }
+
+}
+
+
+/* ===================== small screens (<= 600px) =====================
+   same number as SIDEBAR_BREAKPOINT in state.py */
+
+@media (max-width: 600px) {
+    /* auto = collapsed, same as closed */
+    .plan-sidebar.auto,
+    .explore-sidebar.auto {
+        width: 0;
+        border-right-color: transparent !important;
+    }
+
+    .auto .sidebar-content {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* auto is closed here, so no pressed look */
+    .plan-sidebar.auto + .plan-main .sidebar-btn,
+    .explore-sidebar.auto + .explore-main .sidebar-btn {
+        background-color: var(--lighter-aa-blue);
+    }
+
+    /* sidebar floats over the page here, no nav extension */
+    body:has(.plan-sidebar.open) .top-nav::before,
+    body:has(.plan-sidebar.auto) .top-nav::before,
+    body:has(.explore-sidebar.open) .top-nav::before,
+    body:has(.explore-sidebar.auto) .top-nav::before {
+        width: 0;
+    }
+
+    /* sidebar floats over the page from the left instead of sitting beside it.
+       fixed in every state (not just open) so opening/closing never shifts the page.
+       !important beats the inline sticky position/top/height */
+    .plan-sidebar,
+    .explore-sidebar {
+        position: fixed !important;
+        top: var(--nav_height) !important;
+        left: 0;
+        height: calc(100vh - var(--nav_height) - var(--tabs_height) - var(--tabs_bottom_gap)) !important;
+        z-index: 150;
+    }
+
+    .plan-sidebar.open,
+    .explore-sidebar.open {
+        width: min(300px, 85vw);
+    }
+
+    .plan-sidebar-inner,
+    .explore-sidebar-inner {
+        width: min(300px, 85vw);
+    }
+
+    /* rest of the page dims, tapping it closes the sidebar */
+    .sidebar-backdrop.open {
+        display: block;
+        position: fixed;
+        top: var(--nav_height);
+        left: 0;
+        right: 0;
+        bottom: calc(var(--tabs_height) + var(--tabs_bottom_gap));
+        z-index: 140;
+        background-color: rgba(0, 0, 0, 0.3);
+    }
+
+    .plan-main,
+    .explore-main {
+        min-width: 100vw;
+    }
+
+    .explore-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    /* slide in/out like an ios drawer instead of growing the width.
+       full width the whole time and moved off screen when closed, transform
+       animates way smoother than width on phones. same curve ios uses */
+    .plan-sidebar,
+    .explore-sidebar,
+    .plan-sidebar.auto,
+    .explore-sidebar.auto,
+    .plan-sidebar.closed,
+    .explore-sidebar.closed {
+        width: min(300px, 85vw);
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+        will-change: transform;
+    }
+
+    .plan-sidebar.open,
+    .explore-sidebar.open {
+        transform: translateX(0);
+    }
+
+    /* same color as the page on phones. !important beats the inline color */
+    .plan-sidebar,
+    .explore-sidebar {
+        background-color: var(--illini-blue) !important;
+    }
+
+    /* content rides along with the slide instead of fading */
+    .closed .sidebar-content,
+    .auto .sidebar-content {
+        opacity: 1;
+        transition: none;
+    }
+
+    /* backdrop fades instead of popping in */
+    .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        top: var(--nav_height);
+        left: 0;
+        right: 0;
+        bottom: calc(var(--tabs_height) + var(--tabs_bottom_gap));
+        z-index: 140;
+        background-color: rgba(0, 0, 0, 0.3);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .sidebar-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* lock scrolling under open panels. html only, locking body breaks the sticky sidebar */
+    html:has(.plan-sidebar.open),
+    html:has(.explore-sidebar.open) {
+        overflow: hidden;
+    }
+}
