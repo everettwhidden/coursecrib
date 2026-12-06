@@ -1,12 +1,7 @@
 /* home page: hero, board image, about */
 
-/* ============================= home page =============================
-   same layout everywhere. phones: building full width along the bottom.
-   desktop (see the min-width query): building in the bottom right corner */
+/* ============================= home page ============================= */
 
-/* hero layout is plain flexbox, no absolute positioning.
-   phones (under 768px, where the bottom tabs show): text, then the board under it.
-   768px and up: side by side, see the min-width query further down */
 .home-mobile-hero {
     position: relative;
     overflow: visible;   /* board can hang past the bottom, .home-top clips the sides */
@@ -165,6 +160,7 @@
     width: 350px;
     aspect-ratio: 830 / 560;   /* board_*.svg */
     pointer-events: none;
+    margin-top: -24px;
 }
 
 .home-drawing img {

@@ -19,7 +19,6 @@ def mobile_hero() -> rx.Component:
         rx.vstack(
             rx.text("The home for your courses at Tech.", class_name="home-phrase"),
             rx.el.ul(
-                # counts in accent blue
                 rx.el.li(
                     rx.text.span(
                         "Explore ",
