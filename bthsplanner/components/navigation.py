@@ -1,5 +1,6 @@
 import reflex as rx
 
+from bthsplanner.components.banner import rename_banner
 import bthsplanner.theme as theme
 
 from bthsplanner.backend import PlannerState
@@ -200,11 +201,8 @@ def mobile_nav() -> rx.Component:
 
 def navigation_layout(content: rx.Component, full_width: bool = False, zero_gap: bool = False, show_border: bool = True) -> rx.Component:
     return rx.vstack(
-        # Navigation Bar
+        rename_banner(),
         rx.box(
-            # only one of these is visible at a time, depending on screen width
-            # full nav at 768px and up, logo + bottom tabs below. reflex's sm = 48em = 768px.
-            # keep in sync with the 47.99em media query in style.css
             rx.box(desktop_nav(), width="100%", display=rx.breakpoints(initial="none", sm="block")),
             rx.box(mobile_nav(), width="100%", display=rx.breakpoints(initial="block", sm="none")),
             class_name="top-nav",   # sidebar color extends up behind the logo, see style.css

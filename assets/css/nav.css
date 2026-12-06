@@ -99,3 +99,58 @@ html.standalone {
 .tab-info.active svg path {
     stroke: var(--illini-blue);
 }
+/* -------------- banner styling ----------------*/
+
+/* rename banner across the top */
+.rename-banner {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 48px; /* side padding leaves room for the x */
+  background: color-mix(in srgb, var(--math_color) 35%, var(--lighter-aa-blue));
+  color: var(--text);
+  box-sizing: border-box;
+}
+
+.dark .rename-banner {
+  background: color-mix(in srgb, var(--math_color) 50%, var(--lighter-aa-blue));
+}
+
+.rename-banner-text {
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+  color: inherit;
+}
+
+  
+
+
+.rename-banner-close {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 4px;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.15s;
+}
+
+.rename-banner-close:hover {
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .rename-banner-text {
+    font-size: 13px;
+  }
+}
