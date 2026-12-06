@@ -3,6 +3,19 @@ import reflex as rx
 
 from bthsplanner.pages import hide_watermark_style
 
+
+old_hosts = [
+    "bthsplanner.com", "www.bthsplanner.com",
+]
+
+# send old domains to the new one, keeping the path
+redirect_js = f"""
+if ({old_hosts}.includes(location.hostname)) {{
+  location.replace("https://coursecrib.com" + location.pathname + location.search);
+}}
+"""
+
+
 app = rx.App(
     # order matters: later files win ties. base first, responsive last
     stylesheets=[
@@ -19,6 +32,7 @@ app = rx.App(
     style=hide_watermark_style,
     theme=rx.theme(appearance="light"),
     head_components=[
+        rx.script(redirect_js),
         rx.el.meta(property="og:image", content="https://bthsplanner.com/preview.png"),
         rx.el.meta(name="twitter:card", content="summary_large_image"),
         rx.el.meta(name="twitter:image", content="https://bthsplanner.com/preview.png"),
