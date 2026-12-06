@@ -1,8 +1,8 @@
-# BTHS Planner
+# CourseCrib
 
 The course platform for Brooklyn Technical High School students to map out all four years of high school in one place.
 
-**Live site:** [bthsplanner.com](https://bthsplanner.com)
+**Live site:** [coursecrib.com](https://coursecrib.com)
 
 ## Why?
 
