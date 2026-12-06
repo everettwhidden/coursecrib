@@ -18,7 +18,7 @@ from .senior import senior_column
 
 
 
-@rx.page(route="/plan", title="BTHS Planner - Plan Your Courses", description="Simulate and plan your 4-year high school course schedule at Brooklyn Technical High School.", on_load=[PlannerState.change_tab("Plan"), PlannerState.on_plan_load])
+@rx.page(route="/plan", title="CourseCrib - Plan Your Courses", description="Simulate and plan your 4-year high school course schedule at Brooklyn Technical High School.", on_load=[PlannerState.change_tab("Plan"), PlannerState.on_plan_load])
 def index() -> rx.Component:
     plan_content = rx.hstack(
         

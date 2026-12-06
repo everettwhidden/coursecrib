@@ -1,8 +1,8 @@
 # sections marked rule=True go under "Rules" on the help page, the rest under "Getting started"
 HELP_SECTIONS = [
     {
-        "heading": "What is BTHS Planner?",
-        "body": "BTHS Planner is built for Brooklyn Technical High School students to accurately simulate their 4-year schedule. This tool uses required classes, major specific classes, and electives to calculate course count, period count, and AP count. BTHS Planner is designed to enforce the credits and classes necessary for Brooklyn Tech students to receive a Brooklyn Tech Diploma.",
+        "heading": "What is CourseCrib?",
+        "body": "CourseCrib is built for Brooklyn Technical High School students to accurately simulate their 4-year schedule. This tool uses required classes, major specific classes, and electives to calculate course count, period count, and AP count. CourseCrib is designed to enforce the credits and classes necessary for Brooklyn Tech students to receive a Brooklyn Tech Diploma.",
     },
     {
         "heading": "How do I select a major?",
@@ -10,7 +10,7 @@ HELP_SECTIONS = [
     },
     {
         "heading": "How many credits do I need?",
-        "body": "At Brooklyn Tech, students are scheduled to complete an advanced regents diploma, as well as take additional courses in order to earn their Brooklyn Tech Diploma. This means earning a total of 44 credits and passing the necessary Regents exams, which can be done throughout middle school and high school. BTHS Planner is designed to enforce these credits on each plan, so you don't need to worry about calculating your credits. 1 credit = 1 semester. ",
+        "body": "At Brooklyn Tech, students are scheduled to complete an advanced regents diploma, as well as take additional courses in order to earn their Brooklyn Tech Diploma. This means earning a total of 44 credits and passing the necessary Regents exams, which can be done throughout middle school and high school. CourseCrib is designed to enforce these credits on each plan, so you don't need to worry about calculating your credits. 1 credit = 1 semester. ",
         "rule": True,
         # (subject, credits, what it's made of)
         "table": [

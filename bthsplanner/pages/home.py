@@ -17,7 +17,7 @@ MAJOR_COUNT = len(MAJORS)
 def mobile_hero() -> rx.Component:
     return rx.box(
         rx.vstack(
-            rx.text("The easiest way to navigate courses at Tech.", class_name="home-phrase"),
+            rx.text("The home for your courses at Tech.", class_name="home-phrase"),
             rx.el.ul(
                 # counts in accent blue
                 rx.el.li(
@@ -69,7 +69,7 @@ def mobile_hero() -> rx.Component:
     )
 
 
-@rx.page(route="/", title="BTHS Planner", description="Brooklyn Tech's Course Planner", on_load=[PlannerState.change_tab("Home"), PlannerState.reset_course_nav, HomeState.on_load])
+@rx.page(route="/", title="CourseCrib", description="Brooklyn Tech's Course Planner", on_load=[PlannerState.change_tab("Home"), PlannerState.reset_course_nav, HomeState.on_load])
 def home_page() -> rx.Component:
     home_page_content = rx.box(
         # wrapper: page color + clips the board sideways so there's no h-scroll
@@ -84,7 +84,7 @@ def home_page() -> rx.Component:
                 rx.vstack(
                     rx.heading("About", font_size = "30px", margin_bottom="1rem", class_name="home-about-title"),
                     rx.text(
-                        "BTHS Planner is built specifically for Brooklyn Technical High School students, offering an intuitive way to plan and explore courses. Real course information and scheduling constraints are used in order to make planning and exploring feel realistic, ultimately preparing students to approach course and major selection with confidence. "
+                        "CourseCrib is built specifically for Brooklyn Technical High School students, offering an intuitive way to plan and explore courses. Real course information and scheduling constraints are used in order to make planning and exploring feel realistic, ultimately preparing students to approach course and major selection with confidence. "
                         ,
                         font_size = "18px",
                         line_height="1.7",
@@ -94,7 +94,7 @@ def home_page() -> rx.Component:
                         class_name="home-about-text",
                     ),
                     rx.text(
-                        "BTHS Planner is currently in Beta, which means it is still developing, may contain bugs, and is provided as is. We are always open to feedback and suggestions to improve the platform.", 
+                        "CourseCrib is currently in Beta, which means it is still developing, may contain bugs, and is provided as is. We are always open to feedback and suggestions to improve the platform.", 
                         font_size = "18px",         
                         line_height="1.7",
                         margin_bottom="1rem",

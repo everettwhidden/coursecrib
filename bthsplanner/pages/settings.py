@@ -7,7 +7,7 @@ from bthsplanner.components import (
     navigation_layout,
 )
 
-@rx.page(route="/settings", title="BTHS Planner - Settings", description="Provide Feedback • Change display • Settings", on_load=PlannerState.change_tab("Settings"))
+@rx.page(route="/settings", title="CourseCrib - Settings", description="Provide Feedback • Change display • Settings", on_load=PlannerState.change_tab("Settings"))
 def settings_page() -> rx.Component:
     settings_content = rx.vstack(
         rx.heading("Settings", font_size="30px", color=theme.text, margin_bottom="8px"),

@@ -40,7 +40,7 @@ def brand(text_size: str) -> rx.Component:
         rx.link(
             rx.hstack(
                 rx.text(
-                    "BTHS Planner", size=text_size,  color=theme.text, class_name="brand-font",
+                    "CourseCrib", size=text_size,  color=theme.text, class_name="brand-font",
                     white_space="nowrap",
                     transition="opacity 0s ease",
                     _hover={"opacity": "0.7"},
