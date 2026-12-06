@@ -6,17 +6,17 @@ The course platform for Brooklyn Technical High School students to map out all f
 
 ## Why?
 
-At Brooklyn Tech, course and major selection are obscure. Students are given a google form for these selections, and nothing is provided that clearly explains how these decisions can affect the rest of their time at high school—which, as we know, do to a significant extent. This is why I built BTHS Planner: to give every student a way to understand these decisions and approach course selection with confidence. 
+At Brooklyn Tech, course and major selection are obscure. Students are given a google form for these selections, and nothing is provided that clearly explains how these decisions can affect the rest of their time at high school—which, as we know, do to a significant extent. This is why I built CourseCrib: to give every student a way to understand these decisions and approach course selection with confidence. 
 
-This tool has been proven to be effective through its usage by numerous guidance counselors. I plan for BTHS Planner to be school-wide, and to forever change how Brooklyn Tech does scheduling. 
+This tool has been proven to be effective through its usage by numerous guidance counselors. I plan for CourseCrib to be school-wide, and to forever change how Brooklyn Tech does scheduling. 
 
 ## What it does
 
-- **Four-year plan:** pick a major and build out freshman through senior year with dropdowns that only offer courses you can actually take.
+- **Four-year plan:** pick a major and plan freshman through senior year with dropdowns that only offer courses you can actually take.
 - **Conflict handling:** courses you've already taken, major requirements, and AP limits are accounted for, so the options update as you choose.
-- **Period and credit tracking:** see how many periods and courses each year adds up to.
+- **Period and credit tracking:** see period and AP counts for each year.
 - **Explore page:** search the full course catalog (140+ courses) and filter by grade, major, type (elective, AP), number of periods, subject, and more.
-- **Plan export:** download your plan as an excel spreadsheet, pdf, or png.
+- **Plan export:** download your plan as an excel spreadsheet, pdf, or png. 
 
 ## Run it locally
 

@@ -61,13 +61,19 @@ def senior_column():
                     PlannerState.senior_math_override != "",
                     rx.cond(
                         PlannerState.took_ap_calc_bc_junior,
+                        # took bc junior year: math majors get multivariable, everyone else picks multi or lin alg
                         rx.cond(
-                            PlannerState.sn_math != "",
+                            PlannerState.major == "Applied Mathematics",
+                            course_card("Major", "Multivariable Calculus"),
                             dropdown_card("Major", DropdownOptions.sn_math_opts, PlannerState.sn_math, PlannerState.change_sn_math),
-                            rx.fragment()
-                            ),
-                        dropdown_card("Major", DropdownOptions.sn_calcs, PlannerState.sn_math, PlannerState.change_sn_math),
-                    )
+                        ),
+                        # no bc yet: math majors must take bc, everyone else chooses a calc
+                        rx.cond(
+                            PlannerState.major == "Applied Mathematics",
+                            course_card("Major", "AP Calculus BC"),
+                            dropdown_card("Major", DropdownOptions.sn_calcs, PlannerState.sn_math, PlannerState.change_sn_math),
+                        ),
+                    ),
                 ),
 
                 rx.foreach(PlannerState.filtered_senior_major_courses, render_major_course),

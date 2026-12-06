@@ -85,6 +85,8 @@ class DropdownOptions(PlannerState):
     @rx.var
     def j_math_opts(self) -> list[str]:
         opts = ["AP Calculus AB", "AP Calculus BC"] if self.math_is_accelerated else ["Pre-Calculus", "AP Calculus AB", "AP Calculus BC"]
+        if self.major == "Applied Mathematics":
+            opts = [opt for opt in opts if opt != "AP Calculus AB"]
         prior = self._courses_before("Junior")
         return _filter(opts, self.j_math, self.junior_ap_count, prior)
     
@@ -95,6 +97,7 @@ class DropdownOptions(PlannerState):
     @rx.var
     def sn_calcs(self) -> list[str]:
         return ["AP Calculus BC", "AP Calculus AB"]
+        
     
     @rx.var
     def sn_math_opts(self) -> list[str]:

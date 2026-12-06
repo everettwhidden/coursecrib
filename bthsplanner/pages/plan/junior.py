@@ -52,9 +52,6 @@ def junior_column():
         # 2. refular math card. safe fallback logic. Only shows up down here if it wasn't pulled into the major stack above!
         rx.cond(
             PlannerState.junior_math_override == "",
-            #rx.cond(
-                #PlannerState.math_is_accelerated,
-                #course_card("Math", "AP Calculus BC"),
             dropdown_card("Math", DropdownOptions.j_math_opts, PlannerState.j_math, PlannerState.change_j_math)
             
         ),
