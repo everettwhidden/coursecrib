@@ -47,6 +47,7 @@
     .plan-sidebar.auto + .plan-main .toolbar-btn.icon-only-btn,
     .explore-sidebar.auto + .explore-main .toolbar-btn.icon-only-btn {
         background-color: transparent;
+        border-color: transparent;
         padding: 0 8px;
     }
 

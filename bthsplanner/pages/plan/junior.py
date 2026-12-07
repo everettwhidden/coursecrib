@@ -16,7 +16,7 @@ from bthsplanner.components import (
 def junior_column():
     return(
     rx.vstack(
-        rx.heading("Junior", size="5", margin_bottom="2px", color=theme.text),
+        rx.heading("Junior", size="4", margin_bottom="2px", color=theme.text),
         year_stats(PlannerState.junior_periods, PlannerState.junior_ap_count),
         
         
@@ -79,10 +79,11 @@ def junior_column():
             course_card("Phys Ed/Lunch", "Lunch"),
             open_slot(PlannerState.junior_periods, "Junior"),
             width="100%", 
-            spacing="3",
+            spacing="2",
             margin_top="0px"
         ),
         align_items="stretch",
+        spacing="2",
         id="year-junior",
         # outlined while the add course panel is adding to this year
         class_name=rx.cond(

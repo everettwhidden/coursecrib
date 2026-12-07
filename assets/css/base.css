@@ -6,6 +6,12 @@
     --font: "Open Sans", system-ui, sans-serif;
 }
 
+/* highlighted text uses the accent blue instead of the browser default */
+::selection {
+    background: rgba(59, 130, 246, 0.3);
+    color: inherit;
+}
+
 .brand-font {
     font-family: var(--font-brand) !important;
     font-weight: 700 !important;
@@ -35,7 +41,7 @@
 }
 
 .light {
-    --illini-blue: #f8f8f8;
+    --illini-blue: #f8f7f4;   /* barely warm off-white, less sterile than pure gray */
     --lighter-aa-blue: #ffffff;
     --text: #050505;
     --text-dim: rgb(35, 36, 39);

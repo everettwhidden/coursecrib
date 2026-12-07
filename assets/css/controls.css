@@ -13,7 +13,7 @@
     color: var(--text);
     background-color: transparent;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 5px;
     cursor: pointer;
     white-space: nowrap;
 }
@@ -42,8 +42,8 @@
     font-weight: 600;
     color: var(--text);
     background-color: var(--lighter-aa-blue);
-    border: none;
-    border-radius: 8px;
+    border: 0.5px solid var(--border);   /* flat with a thin edge, matches the columns */
+    border-radius: 5px;
     cursor: pointer;
     white-space: nowrap;
 }

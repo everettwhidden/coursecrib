@@ -14,7 +14,7 @@ from bthsplanner.components import (
 def sophomore_column():
     return(
         rx.vstack(
-        rx.heading("Sophomore", size="5", margin_bottom="2px", color=theme.text),
+        rx.heading("Sophomore", size="4", margin_bottom="2px", color=theme.text),
         year_stats(PlannerState.sophomore_periods, PlannerState.sophomore_ap_count),
         
         dropdown_card("English", DropdownOptions.so_eng_opts, PlannerState.so_eng, PlannerState.change_so_eng),
@@ -33,10 +33,11 @@ def sophomore_column():
             course_card("Phys Ed/Lunch", "Lunch"),                        
             open_slot(PlannerState.sophomore_periods, "Sophomore"),
             width="100%", 
-            spacing="3",
+            spacing="2",
             margin_top="0px"
         ),
         align_items="stretch",
+        spacing="2",
         id="year-sophomore",
         # outlined while the add course panel is adding to this year
         class_name=rx.cond(

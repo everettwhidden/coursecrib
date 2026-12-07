@@ -15,7 +15,7 @@ from bthsplanner.components import (
 def freshman_column(): 
     return (
         rx.vstack(
-        rx.heading("Freshman", size="5", margin_bottom="2px", color=theme.text),
+        rx.heading("Freshman", size="4", margin_bottom="2px", color=theme.text),
         year_stats(PlannerState.freshman_periods, PlannerState.freshman_ap_count),
 
         rx.tooltip(
@@ -48,10 +48,11 @@ def freshman_column():
             course_card("Phys Ed/Lunch", "Lunch"),                            
             open_slot(PlannerState.freshman_periods, "Freshman"),
             width="100%", 
-            spacing="3",
+            spacing="2",
             margin_top="0px"
         ),
         align_items="stretch",
+        spacing="2",
         id="year-freshman",
         # outlined while the add course panel is adding to this year
         class_name=rx.cond(

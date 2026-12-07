@@ -14,9 +14,9 @@
     box-sizing: border-box;
     background-color: var(--illini-blue);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 14px;
-    min-height: 72px;
+    border-radius: 5px;
+    padding: 7px 12px;
+    min-height: 54px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -30,21 +30,18 @@
 
 .course-card:hover,
 .dropdown-card-wrapper:hover {
-    transform: translateY(-2px);
-    border-color: #4683e5;
+    cursor: pointer;
 }
 
 .card-label {
-    font-size: 13px;
-    color: var(--text);
+    font-size: 11px;
+    color: color-mix(in srgb, var(--text) 65%, transparent) !important;   /* quieter than the course name. beats the inline color */
     font-weight: 500;
-    margin-bottom: 2px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    margin-bottom: 1px;
 }
 
 .card-title {
-    font-size: 15px;
+    font-size: 13px;
     color: var(--text);
     font-weight: 700;
     line-height: 1.2;
@@ -100,7 +97,7 @@
 .dropdown-card-wrapper button,
 .dropdown-card-wrapper span {
     font-family: var(--font) !important;
-    font-size: 15px !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
     color: var(--text) !important;
     padding: 0 !important;
@@ -370,7 +367,7 @@ body:has(.library-panel.open) .plan-grid-scroll.overflowing .plan-grid {
     align-items: center;
     width: 100%;
     padding: 10px 12px;
-    border: 1px dashed var(--border);
+    border: none;
     border-radius: 8px;
     background-color: transparent;
     color: var(--accent);
@@ -385,8 +382,6 @@ body:has(.library-panel.open) .plan-grid-scroll.overflowing .plan-grid {
 }
 
 .open-slot.active {
-    border-style: solid;
-    border-color: var(--accent);
     background-color: rgba(59, 130, 246, 0.12);
 }
 

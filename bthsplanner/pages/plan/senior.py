@@ -17,7 +17,7 @@ from bthsplanner.components import (
 def senior_column():
     return(
     rx.vstack(
-        rx.heading("Senior", size="5", margin_bottom="2px", color=theme.text),
+        rx.heading("Senior", size="4", margin_bottom="2px", color=theme.text),
         year_stats(PlannerState.senior_periods, PlannerState.senior_ap_count),
         
         dropdown_card("English", DropdownOptions.sn_eng_opts, PlannerState.sn_eng, PlannerState.change_sn_eng),
@@ -78,7 +78,7 @@ def senior_column():
 
                 rx.foreach(PlannerState.filtered_senior_major_courses, render_major_course),
 
-                width="100%", spacing="3", margin_top="0px"
+                width="100%", spacing="2", margin_top="0px"
             )
         ),
 
@@ -94,11 +94,11 @@ def senior_column():
             course_card("Phys Ed/Lunch", "Lunch"),
             open_slot(PlannerState.senior_periods, "Senior"),
             width="100%", 
-            spacing="3",
+            spacing="2",
             margin_top="0px"
         ),
         align_items="stretch",
-        spacing="3",
+        spacing="2",
         id="year-senior",
         # outlined while the add course panel is adding to this year
         class_name=rx.cond(

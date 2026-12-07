@@ -7,7 +7,7 @@ gradient = "var(--gradient)"
 year_box = {
     "background_color": lighter_aa_blue,
     "border": f"0.5px solid {border}",
-    "border_radius": "11px",
+    "border_radius": "5px",
     "padding": "10px",
 }
 

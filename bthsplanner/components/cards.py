@@ -69,7 +69,7 @@ def dropdown_card(label: str, options: list[str], value: rx.Var, on_change: any)
     color = MAJOR_COURSE_COLOR if label in required_courses_labels else PlannerState.dropdown_colors[value]
     return rx.box(
         rx.box(
-            rx.text(label, class_name="card-label", font_size="13px", color=theme.text),
+            rx.text(label, class_name="card-label", color=theme.text),
             # rx.select puts on_click on an invisible root, so the stop has to go on a real box
             #  also catches clicks on the options list, since react still counts it as inside
             rx.box(
@@ -79,7 +79,7 @@ def dropdown_card(label: str, options: list[str], value: rx.Var, on_change: any)
                     on_change=[on_change, PlannerState.mark_dropdown_change],
                     variant="ghost",
                     class_name="reflex-dropdown-select",
-                    font_size="15px",
+                    font_size="13px",
                 ),
                 on_click=rx.stop_propagation,
             ),
@@ -112,7 +112,7 @@ def toggle_card(
             color_scheme=rx.cond(selected, "red", "green"),
             disabled=disabled,
             style={
-                "position": "absolute", "top": "40px", "transform": "translateY(-50%)",
+                "position": "absolute", "top": "50%", "transform": "translateY(-50%)",
                 "right": "20px", "font_size": "20px", "cursor": "pointer",
                 "padding": "4px", "height": "auto", "z_index": "10",
             },
@@ -167,7 +167,7 @@ def senior_physics_cards() -> rx.Component:
             **physics_toggle_args(PlannerState.sn_phys_c),
         ),
         course_card("Major", "Modern Physics"),
-        width="100%", spacing="3", margin_top="0px",
+        width="100%", spacing="2", margin_top="0px",
     )
 
 digital_e_alt_w_gym_majors = ["Electrical Engineering"]
