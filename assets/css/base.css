@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap');
 
-/* fonts live here. --font-brand is just the logo and home hero, --font is everything else */
+/* fonts live here. open sans for everything, --font-brand kept separate in case the logo gets its own font later */
 :root {
-    --font-brand: "Manrope", system-ui, sans-serif;
-    --font: "Inter", system-ui, sans-serif;
+    --font-brand: "Open Sans", system-ui, sans-serif;
+    --font: "Open Sans", system-ui, sans-serif;
 }
 
 .brand-font {
