@@ -17,7 +17,7 @@ MAJOR_COUNT = len(MAJORS)
 def mobile_hero() -> rx.Component:
     return rx.box(
         rx.vstack(
-            rx.text("The home for your courses at Tech", class_name="home-phrase"),
+            rx.text("The home for your courses at Brooklyn Tech", class_name="home-phrase"),
             rx.el.ul(
                 rx.el.li(
                     rx.text.span(

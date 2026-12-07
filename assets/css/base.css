@@ -41,7 +41,7 @@
 }
 
 .light {
-    --illini-blue: #f8f7f4;   /* barely warm off-white, less sterile than pure gray */
+    --illini-blue: #fbfbf8;   /* barely warm off-white, less sterile than pure gray */
     --lighter-aa-blue: #ffffff;
     --text: #050505;
     --text-dim: rgb(35, 36, 39);
