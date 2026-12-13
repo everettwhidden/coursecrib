@@ -73,6 +73,8 @@ app = rx.App(
         rx.el.script(src="/sheet.js", defer=True),
         # pdf/png plan downloads
         rx.el.script(src="/export.js", defer=True),
+        # explore, plan and help keep their scroll spot when you leave and come back
+        rx.el.script(src="/page_scroll.js", defer=True),
         rx.el.script(
             src="https://umami-production-07b7.up.railway.app/script.js",
             defer=True,

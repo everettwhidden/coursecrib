@@ -277,7 +277,7 @@ def related_item(item: dict) -> rx.Component:
 
 def related_section() -> rx.Component:
     return rx.vstack(
-        rx.text("Related courses", font_size="18px", font_weight="600", color=theme.text),
+        rx.text("Students may also take", font_size="18px", font_weight="600", color=theme.text),
         rx.box(rx.foreach(PlannerState.related, related_item), class_name="related-grid"),
         spacing="4",
         width="100%",

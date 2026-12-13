@@ -27,6 +27,14 @@ class UiMixin(rx.State, mixin=True):
         # auto looks closed on small screens and open on big ones, so flip what it looks like
         self.sidebar_mode = "open" if width <= SIDEBAR_BREAKPOINT else "closed"
 
+    help_open: list[str] = []   # help page questions that are expanded, kept across pages
+
+    def set_help_group(self, group: list[str], opened: str | list[str]):
+        # one accordion per group on the help page, each only reports its own open items.
+        # swap this group's part of the list and keep the other groups' open ones
+        opened = [opened] if isinstance(opened, str) else opened
+        self.help_open = [h for h in self.help_open if h not in group] + opened
+
     def change_tab(self, name: str):
         self.active_tab = name
 

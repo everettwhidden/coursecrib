@@ -83,14 +83,11 @@ class CourseNavMixin(rx.State, mixin=True):
         return rx.redirect(f"/course/{slug}", replace=True)
 
     def on_plan_load(self):
-        # coming back from a course opened in the add course panel: the panel never
-        # closed, so it's already open when the plan shows up. anything else closes it
-        self.is_search_open = self._back_to_search
+        # the add course panel stays open or closed the way you left it
         self._back_to_search = False
         self._course_from_app = False
 
     def reset_course_nav(self):
-        self.is_search_open = False
         self._back_to_search = False
         self._course_from_app = False
 

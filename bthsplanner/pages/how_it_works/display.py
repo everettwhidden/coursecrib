@@ -66,6 +66,11 @@ def help_group(label: str, sections: list[dict]) -> rx.Component:
             *[help_item(section) for section in sections],
             type="multiple",
             collapsible=True,
+            # open questions live in state so they're still open when you come back
+            value=PlannerState.help_open,
+            on_value_change=lambda opened: PlannerState.set_help_group(
+                [section["heading"] for section in sections], opened
+            ),
             variant="ghost",
             color_scheme="gray",
             class_name="help-accordion",

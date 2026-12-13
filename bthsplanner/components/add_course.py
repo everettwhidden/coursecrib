@@ -3,8 +3,7 @@ import reflex as rx
 import bthsplanner.theme as theme
 from bthsplanner.backend import PlannerState
 from bthsplanner.backend.course_page import SUBJECTS
-from .chips import chip
-from .filters import checkbox_dropdown
+from .filters import tag_picker
 
 YEARS = ["Freshman", "Sophomore", "Junior", "Senior"]
 
@@ -44,44 +43,64 @@ def open_slot(period_count: rx.Var, year: str) -> rx.Component:
 
 
 def _result_row(course: dict) -> rx.Component:
-    meta = rx.text(
-        course["periods"].to_string(),
-        rx.cond(course["periods"] == 1, " period", " periods"),
-        font_size="13px",
-        color=theme.text_dim,
-    )
-    return rx.hstack(
-        # clicking the text opens the course page, the button adds it
-        rx.vstack(
-            rx.text(course["name"], font_size="15px", font_weight="600", color=theme.text),
-            meta,
-            rx.text(course["summary"], font_size="13px", color=theme.text, max_lines=1),
-            spacing="1",
-            align_items="start",
-            min_width="0",
-            flex="1",
+    # clicking the text opens the course page, Add adds it
+    return rx.vstack(
+        rx.hstack(
+            rx.text(
+                course["name"],
+                font_size="15px",
+                font_weight="600",
+                color=theme.text,
+                flex="1",
+                min_width="0",
+                cursor="pointer",
+                on_click=PlannerState.open_course_details(course["name"]),
+            ),
+            rx.cond(
+                course["disabled"],
+                rx.text(course["reason"], font_size="13px", color=theme.text_dim, white_space="nowrap"),
+                rx.el.button(
+                    "Add",
+                    on_click=PlannerState.add_course_from_library(course["name"]),
+                    class_name="library-add-link",
+                ),
+            ),
+            spacing="3",
+            align_items="baseline",
+            width="100%",
+        ),
+        rx.text(
+            course["periods"].to_string(),
+            rx.cond(course["periods"] == 1, " period", " periods"),
+            rx.cond(course["is_ap"], " · AP", ""),
+            font_size="13px",
+            color=theme.text_dim,
+        ),
+        rx.text(
+            course["summary"],
+            font_size="13px",
+            color=theme.text,
+            max_lines=1,
             cursor="pointer",
             on_click=PlannerState.open_course_details(course["name"]),
         ),
-        rx.cond(
-            course["disabled"],
-            rx.text(course["reason"], font_size="12px", color=theme.text_dim, text_align="right", width="84px"),
-            rx.el.button(
-                rx.icon("plus", size=16),
-                "Add",
-                on_click=PlannerState.add_course_from_library(course["name"]),
-                class_name="library-add-btn",
-            ),
-        ),
-        spacing="3",
-        align_items="center",
+        spacing="1",
+        align_items="start",
         width="100%",
         class_name=rx.cond(course["disabled"], "library-row dimmed", "library-row"),
     )
 
 
+def _year_tab(year: str) -> rx.Component:
+    # folder tab, the open one joins the panel below it (see plan.css)
+    return rx.el.button(
+        year,
+        on_click=PlannerState.set_library_year(year),
+        class_name=rx.cond(PlannerState.current_modal_grade == year, "library-tab on", "library-tab"),
+    )
+
+
 def _header() -> rx.Component:
-    ap_count = PlannerState.library_ap_count
     return rx.vstack(
         rx.hstack(
             rx.text("Add courses", font_size="18px", font_weight="700", color=theme.text),
@@ -97,16 +116,19 @@ def _header() -> rx.Component:
             ),
             width="100%",
             align_items="center",
+            padding="16px 16px 0",
         ),
-        rx.segmented_control.root(
-            *[rx.segmented_control.item(y, value=y) for y in YEARS],
-            value=PlannerState.current_modal_grade,
-            on_change=PlannerState.set_library_year,
-            size="1",
-            width="100%",
-            
-            class_name="library-years",
-        ),
+        # full width so the folder's top edge runs all the way across
+        rx.box(*[_year_tab(y) for y in YEARS], class_name="library-tabs", width="100%"),
+        spacing="3",
+        width="100%",
+    )
+
+
+def _controls() -> rx.Component:
+    # under the tabs: room left, search, filters
+    ap_count = PlannerState.library_ap_count
+    return rx.vstack(
         rx.text(
             PlannerState.library_periods_open.to_string(),
             rx.cond(PlannerState.library_periods_open == 1, " period open", " periods open"),
@@ -116,38 +138,59 @@ def _header() -> rx.Component:
             font_size="13px",
             color=theme.text_dim,
         ),
-        rx.input(
-            rx.input.slot(rx.icon("search", size=16, color=theme.text_dim)),
-            placeholder="Search courses...",
-            value=PlannerState.search_query,
-            on_change=PlannerState.set_search_query,
+        rx.hstack(
+            rx.input(
+                rx.input.slot(rx.icon("search", size=16, color=theme.text_dim)),
+                placeholder="Search courses",
+                value=PlannerState.search_query,
+                on_change=PlannerState.set_search_query,
+                flex="1",
+                min_width="0",
+                size="2",
+                class_name="search-bar library-search",
+            ),
+            rx.text(
+                "Showing ",
+                PlannerState.library_results.length().to_string(),
+                rx.cond(PlannerState.library_results.length() == 1, " course", " courses"),
+                font_size="13px",
+                color=theme.text_dim,
+                white_space="nowrap",
+            ),
+            spacing="3",
+            align_items="center",
             width="100%",
-            size="3",
-            # page color so it still stands out from the panel without a border
-            background_color=theme.illini_blue,
-            class_name="search-bar library-search",   # same no border + blue glow as explore, see style.css
         ),
         rx.hstack(
-            chip("Fits my schedule", PlannerState.library_fits_only, PlannerState.toggle_library_fits),
+            rx.checkbox(
+                "Fits my schedule",
+                checked=PlannerState.library_fits_only,
+                on_change=PlannerState.set_library_fits,
+                size="1",
+                class_name="library-fits",   # checked color is the accent, see plan.css
+            ),
             rx.box(
-                checkbox_dropdown(
-                    SUBJECTS,
-                    PlannerState.library_subjects,
-                    PlannerState.toggle_library_subject,
-                    "Subjects",
-                    "Any subject",
-                    class_name="library-subject",   # no border, see style.css
+                tag_picker(
+                    "library-subject", "Any subject",
+                    PlannerState.library_subjects, PlannerState.library_subject_matches,
+                    PlannerState.library_subject_query, PlannerState.set_library_subject_query,
+                    PlannerState.library_subject_key, PlannerState.pick_library_subject,
+                    PlannerState.clear_library_subjects,
+                    is_open=PlannerState.library_subject_open,
+                    on_open=PlannerState.open_library_subjects,
+                    on_close=PlannerState.close_library_subjects,
                 ),
                 flex="1",
+                min_width="0",
             ),
-            spacing="2",
+            spacing="4",
             align_items="center",
             width="100%",
         ),
         spacing="3",
         width="100%",
-        padding="16px 16px 12px",
-        border_bottom=f"0.5px solid {theme.border}",
+        padding="12px 16px 12px",
+        class_name="library-body",
     )
 
 
@@ -198,6 +241,7 @@ def add_course_panel() -> rx.Component:
             rx.box(class_name="library-grabber"),   # phones only
             rx.flex(
                 _header(),
+                _controls(),
                 _results(),
                 direction="column",
                 class_name="library-inner",   # fixed width so it doesn't rewrap while sliding

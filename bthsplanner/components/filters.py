@@ -138,11 +138,18 @@ def checkbox_dropdown(options: list[str], selected, toggle, plural: str, empty_l
     )
 
 
-def tag_picker(name: str, placeholder: str, selected, matches, query, set_query, on_key, pick, clear) -> rx.Component:
+def tag_picker(name: str, placeholder: str, selected, matches, query, set_query, on_key, pick, clear,
+               is_open=None, on_open=None, on_close=None) -> rx.Component:
     # picked options show as removable tags in the box, type to search the rest.
     # menu items and the x buttons use mouse down + prevent_default so clicking them
-    # doesn't blur the input (blur closes the menu)
-    is_open = ExploreState.open_picker == name
+    # doesn't blur the input (blur closes the menu).
+    # open/close default to explore's, the add course panel passes its own
+    if is_open is None:
+        is_open = ExploreState.open_picker == name
+    if on_open is None:
+        on_open = ExploreState.open_tag_picker(name)
+    if on_close is None:
+        on_close = ExploreState.close_tag_picker
     input_id = name + "-picker-input"
 
     def tag(value) -> rx.Component:
@@ -171,8 +178,8 @@ def tag_picker(name: str, placeholder: str, selected, matches, query, set_query,
             id=input_id,
             value=query,
             on_change=set_query,
-            on_focus=ExploreState.open_tag_picker(name),
-            on_blur=ExploreState.close_tag_picker,
+            on_focus=on_open,
+            on_blur=on_close,
             on_key_down=on_key,
             placeholder=rx.cond(selected.length() > 0, "", placeholder),
             class_name="tag-input",

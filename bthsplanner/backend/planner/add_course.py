@@ -3,6 +3,8 @@ import reflex as rx
 from data.courses import COURSE_CATALOG, CORE_COURSES, language_opts
 
 from ..catalog_search import search_electives
+from ..course_page import SUBJECTS
+from ..explore_state import _matches, _toggle
 from ..constants import YEARS
 from ..helpers import majors_for_course
 
@@ -63,11 +65,48 @@ class AddCourseMixin(rx.State, mixin=True):
     def toggle_library_fits(self):
         self.library_fits_only = not self.library_fits_only
 
+    def set_library_fits(self, checked: bool):
+        self.library_fits_only = checked
+
     def toggle_library_subject(self, subject: str):
-        if subject in self.library_subjects:
-            self.library_subjects.remove(subject)
-        else:
-            self.library_subjects.append(subject)
+        _toggle(self.library_subjects, subject)
+
+    # subject tag picker, same behavior as the one in the explore sidebar
+
+    library_subject_query: str = ""
+
+    library_subject_open: bool = False
+
+    def open_library_subjects(self):
+        self.library_subject_open = True
+
+    def close_library_subjects(self):
+        self.library_subject_open = False
+        self.library_subject_query = ""
+
+    def set_library_subject_query(self, val: str):
+        self.library_subject_query = val
+        self.library_subject_open = True
+
+    def pick_library_subject(self, subject: str):
+        _toggle(self.library_subjects, subject)
+        self.library_subject_query = ""
+
+    def clear_library_subjects(self):
+        self.library_subjects = []
+
+    def library_subject_key(self, key: str):
+        # enter picks the top match, backspace on an empty box drops the last tag
+        if key == "Enter" and self.library_subject_matches:
+            self.pick_library_subject(self.library_subject_matches[0])
+        elif key == "Backspace" and self.library_subject_query == "" and self.library_subjects:
+            self.library_subjects.pop()
+        elif key == "Escape":
+            self.close_library_subjects()
+
+    @rx.var
+    def library_subject_matches(self) -> list[str]:
+        return _matches(SUBJECTS, self.library_subjects, self.library_subject_query)
 
     def add_course_from_library(self, course_name: str):
         year = self.current_modal_grade

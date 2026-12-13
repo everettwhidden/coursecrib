@@ -251,7 +251,7 @@ body:has(.explore-sidebar.auto) .top-nav::before {
     flex-shrink: 0;
     overflow: hidden;
     width: var(--library-width);
-    background-color: var(--lighter-aa-blue);
+    background-color: var(--illini-blue);   /* page color, the border-left is the edge */
     border-left: 0.5px solid var(--border);
     transition: none;
 }
@@ -297,11 +297,89 @@ body:has(.library-panel.open) .plan-grid-scroll.overflowing .plan-grid {
     display: none;
 }
 
-/* subject dropdown in the panel: no border, page color so it stands out like the
-   search bar. !important beats the inline styles from filter_dropdown */
+/* subject dropdown in the panel: plain, sits on the panel color.
+   !important beats the inline styles from filter_dropdown */
 .library-subject {
     border: none !important;
-    background-color: var(--illini-blue) !important;
+    background-color: transparent !important;
+}
+
+/* folder body: everything under the tabs is the lighter color, same as the open tab.
+   the header above (title + tabs) stays the page color */
+.library-body,
+.library-results {
+    background-color: var(--lighter-aa-blue);
+}
+
+/* search: thin border instead of a filled box */
+/* same border, corners and height as the subject tag picker (.tag-field) */
+.library-search {
+    background-color: var(--lighter-aa-blue) !important;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    --text-field-height: 40px;
+    height: 40px;
+}
+
+.library-fits {
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    /* radix fills a checked box with --accent-indicator, point it at our blue */
+    --accent-indicator: var(--accent);
+    --accent-contrast: #ffffff;
+}
+
+/* year folder tabs. the row's bottom border is the top edge of the folder.
+   the open tab covers that line (margin-bottom -1px) and matches the folder body
+   below it, the others sit 3px lower in the header color so they look tucked behind */
+.library-tabs {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    padding: 0 16px 0 22px;
+    border-bottom: 0.5px solid var(--border);
+}
+
+.library-tab {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 12px 5px;
+    margin-top: 3px;
+    color: var(--text-dim);
+    background-color: var(--illini-blue);
+    border: 0.5px solid var(--border);
+    border-bottom: none;
+    border-radius: 7px 7px 0 0;
+    cursor: pointer;
+}
+
+.library-tab.on {
+    margin-top: 0;
+    margin-bottom: -1px;
+    padding-bottom: 8px;
+    color: var(--text);
+    font-weight: 600;
+    background-color: var(--lighter-aa-blue);
+}
+
+/* add is just blue text */
+.library-add-link {
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.library-add-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 /* while export.js takes the plan picture: no "adding to this year" outline and no
@@ -318,11 +396,6 @@ body:has(.library-panel.open) .plan-grid-scroll.overflowing .plan-grid {
     display: none;
 }
 
-/* year switcher: no divider lines between the years, the highlight is enough */
-.library-years .rt-SegmentedControlItemSeparator {
-    display: none;
-}
-
 .library-row {
     padding: 12px 0;
     border-bottom: 0.5px solid var(--border);
@@ -330,25 +403,6 @@ body:has(.library-panel.open) .plan-grid-scroll.overflowing .plan-grid {
 
 .library-row.dimmed {
     opacity: 0.55;
-}
-
-.library-add-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-    padding: 6px 12px;
-    border: none;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-    background-color: rgba(59, 130, 246, 0.12);
-    cursor: pointer;
-}
-
-.library-add-btn:hover {
-    background-color: rgba(59, 130, 246, 0.22);
 }
 
 .library-show-more {
@@ -471,8 +525,7 @@ body:has(.library-panel.open) .plan-grid-scroll.overflowing .plan-grid {
 
     /* the sheet is the page color on phones, so flip the search bar to stand out.
        !important beats the inline color */
-    .library-search,
-    .library-subject {
+    .library-search {
         background-color: var(--lighter-aa-blue) !important;
     }
 }
