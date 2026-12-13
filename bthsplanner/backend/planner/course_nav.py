@@ -19,6 +19,9 @@ EMPTY_COURSE_PAGE = {
     "grade_badges": [],
     "majors": [],
     "subject": "",
+    "credit_type": "",
+    "fits": [],
+    "fits_note": "",
 }
 
 
@@ -63,6 +66,7 @@ class CourseNavMixin(rx.State, mixin=True):
             self.course_not_found = True
             return
         self.course_not_found = False
+        self.course_add_year = ""
         self.course_page = course_page_data(name)
         self.related = related_courses(name)
 

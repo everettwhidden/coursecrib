@@ -1,8 +1,9 @@
 import re
 
-from data.courses import COURSE_CATALOG, AP_COURSES, SUMMARIES
+from data.courses import COURSE_CATALOG, AP_COURSES, MAJORS, SUMMARIES
 
 from .helpers import grade_badges, majors_for_course
+from .explore_helpers import _credit_label
 
 
 def slugify(name: str) -> str:
@@ -50,10 +51,31 @@ def course_meta(name: str) -> str:
     return " · ".join(parts)
 
 
+def course_fits(name: str) -> list[dict]:
+    # every major that lists this course, with the year it's in
+    return [
+        {"major": major, "year": year}
+        for major, info in MAJORS.items()
+        for year in ("Junior", "Senior")
+        if name in info.get(year, [])
+    ]
+
+
+def fits_note(credit_type: str, has_majors: bool) -> str:
+    # line under the where it fits rows (or instead of them when there are none)
+    if credit_type == "Core":
+        return "Counts toward the core requirements, any major can take this."
+    if credit_type == "Elective":
+        return "Also open to other majors as an elective." if has_majors else "Open to any major as an elective."
+    return ""
+
+
 def course_page_data(name: str) -> dict:
     data = COURSE_CATALOG.get(name, {})
     subject = course_subject(name)
     sems = data.get("semesters", 2)
+    credit_type = _credit_label(name, data.get("is_elective", False))
+    fits = course_fits(name)
     return {
         "name": name,
         "slug": slugify(name),
@@ -71,6 +93,9 @@ def course_page_data(name: str) -> dict:
         ),
         "majors": majors_for_course(name),
         "subject": subject,
+        "credit_type": credit_type,
+        "fits": fits,
+        "fits_note": fits_note(credit_type, bool(fits)),
     }
 
 

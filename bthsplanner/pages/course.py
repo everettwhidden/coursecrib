@@ -6,21 +6,6 @@ from bthsplanner.components import navigation_layout, notice_an_issue
 
 course = PlannerState.course_page
 
-def side_item(label: str, content: rx.Component) -> rx.Component:
-    # dim label with the value under it, right column
-    return rx.vstack(
-        rx.text(label, font_size="14px", color=theme.text_dim, font_weight="500"),
-        content,
-        spacing="2",
-        align_items="start",
-        width="100%",
-    )
-
-
-def side_value(value) -> rx.Component:
-    return rx.text(value, color=theme.text, font_size="16px", font_weight="500")
-
-
 def explore_link(label, on_click, tip: str) -> rx.Component:
     # side column value that opens explore filtered to it. normal text, blue + underline on hover
     return rx.tooltip(
@@ -42,10 +27,11 @@ def major_link(major) -> rx.Component:
     return explore_link(major, ExploreState.show_major(major), "View major courses")
 
 
-def detail_row(label: str, value) -> rx.Component:
+def fact_row(label: str, value) -> rx.Component:
+    # one line in the right panel, dim label on the left
     return rx.hstack(
-        rx.text(label, color=theme.text_dim, font_size="15px", width="140px", min_width="140px"),
-        rx.text(value, color=theme.text, font_size="15px", font_weight="500"),
+        rx.text(label, color=theme.text_dim, font_size="15px", width="90px", min_width="90px"),
+        rx.box(value, color=theme.text, font_size="15px", font_weight="500", min_width="0"),
         width="100%",
         align_items="start",
     )
@@ -85,21 +71,32 @@ def header() -> rx.Component:
     )
 
 
-def main_column() -> rx.Component:
+def fit_row(fit) -> rx.Component:
+    return rx.hstack(
+        major_link(fit["major"]),
+        rx.text(fit["year"] + " year", color=theme.text_dim, font_size="15px"),
+        justify="between",
+        width="100%",
+        padding_y="12px",
+        border_bottom=f"0.5px solid {theme.border}",
+    )
+
+
+def where_it_fits() -> rx.Component:
+    fits = course["fits"].to(list[dict[str, str]])
     return rx.vstack(
-        rx.text(course["description"], color=theme.text, font_size="16px", line_height="1.65"),
-        rx.text("Course details", font_size="18px", font_weight="600", color=theme.text, margin_top="24px"),
-        rx.vstack(
-            detail_row("Periods", course["periods"]),
-            detail_row("Semesters", course["semesters"]),
-            detail_row("Credits", course["credits"]),
-            detail_row("Type", rx.cond(course["is_elective"], "Elective", "Non-elective")),
-            detail_row("Level", rx.cond(course["is_ap"], "AP (college level)", "Standard")),
-            spacing="4",
-            width="100%",
-            padding="20px 24px",
-            border_radius="14px",
-            background_color=theme.lighter_aa_blue,
+        rx.text("Who takes", font_size="18px", font_weight="600", color=theme.text),
+        rx.cond(
+            fits.length() > 0,
+            rx.box(
+                rx.foreach(fits, fit_row),
+                width="100%",
+                border_top=f"0.5px solid {theme.border}",
+            ),
+        ),
+        rx.cond(
+            course["fits_note"] != "",
+            rx.text(course["fits_note"], color=theme.text_dim, font_size="15px"),
         ),
         spacing="3",
         align_items="start",
@@ -107,29 +104,85 @@ def main_column() -> rx.Component:
     )
 
 
-def side_column() -> rx.Component:
+def main_column() -> rx.Component:
     return rx.vstack(
-        side_item("Grades", side_value(course["grade_badges"].to(list[str]).join(", "))),
-        side_item(
-            "Majors",
+        rx.text(course["description"], color=theme.text, font_size="16px", line_height="1.65"),
+        where_it_fits(),
+        spacing="7",
+        align_items="start",
+        width="100%",
+    )
+
+
+def plan_status() -> rx.Component:
+    # bottom of the panel: what this course means for the student's own plan
+    status = PlannerState.course_plan_status
+    return rx.cond(
+        status["text"] != "",
+        rx.vstack(
+            rx.text(status["text"], color=theme.text_dim, font_size="14px", line_height="1.5"),
             rx.cond(
-                course["majors"].to(list[str]).length() > 0,
-                rx.flex(
-                    rx.foreach(course["majors"].to(list[str]), major_link),
-                    wrap="wrap",
-                    column_gap="14px",
-                    row_gap="4px",
+                PlannerState.course_fit_years.length() > 0,
+                rx.segmented_control.root(
+                    rx.foreach(
+                        PlannerState.course_fit_years,
+                        lambda y: rx.segmented_control.item(y["label"], value=y["value"]),
+                    ),
+                    value=status["year"],
+                    on_change=PlannerState.set_course_add_year,
+                    size="1",
+                    width="100%",
                 ),
-                side_value("Open to all majors"),
             ),
+            rx.match(
+                status["action"],
+                ("add", rx.button(
+                    status["label"],
+                    on_click=PlannerState.add_course_from_page,
+                    color_scheme="gray",
+                    high_contrast=True,
+                    width="100%",
+                    cursor="pointer",
+                )),
+                ("view", rx.button(
+                    status["label"],
+                    on_click=rx.redirect("/plan"),
+                    variant="outline",
+                    color_scheme="gray",
+                    width="100%",
+                    cursor="pointer",
+                )),
+                rx.fragment(),
+            ),
+            spacing="3",
+            width="100%",
+            padding_top="16px",
+            border_top=f"0.5px solid {theme.border}",
         ),
-        side_item(
+    )
+
+
+def side_column() -> rx.Component:
+    # every course fact in one panel
+    return rx.vstack(
+        fact_row("Grades", course["grade_badges"].to(list[str]).join(", ")),
+        fact_row("Periods", course["periods"]),
+        fact_row("Semesters", course["semesters"]),
+        fact_row("Credits", course["credits"]),
+        fact_row("Type", course["credit_type"]),
+        fact_row("Level", rx.cond(course["is_ap"], "AP (college level)", "Standard")),
+        fact_row(
             "Subject",
             explore_link(course["subject"], ExploreState.show_subject(course["subject"]), "View subject courses"),
         ),
-        spacing="6",
+        plan_status(),
+        spacing="4",
         align_items="start",
         width="100%",
+        padding="20px 22px",
+        border_radius="10px",
+        border=f"0.5px solid {theme.border}",
+        background_color=theme.lighter_aa_blue,
     )
 
 
