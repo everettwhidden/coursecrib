@@ -2,7 +2,7 @@ import json
 import reflex as rx
 import time
 
-from data.courses import COURSE_CATALOG
+from data.courses import COURSE_CATALOG, CORE_COURSES
 
 from ..constants import SIDEBAR_BREAKPOINT
 from ..export import build_plan_pdf, build_plan_xlsx
@@ -44,7 +44,9 @@ class UiMixin(rx.State, mixin=True):
 
         def describe(name: str, year: str) -> dict:
             info = COURSE_CATALOG.get(name, {})
-            if name in self._electives_for(year):
+            if name in CORE_COURSES:
+                kind = "Core"
+            elif name in self._electives_for(year):
                 kind = "Elective"
             elif name in major_courses:
                 kind = "Major"

@@ -1322,3 +1322,17 @@ AP_COURSES = [
     "AP US History",
     "AP World History",
 ]
+
+# courses that count as core (they fill an english / social studies / math
+# requirement) even though a major also lists them. checked before the major
+# lookup so they don't get labeled "Major"
+CORE_COURSES = {
+    # math
+    "Pre-Calculus",
+    "AP Calculus AB",
+    "AP Calculus BC",
+    # english
+    "AP English Language & Composition",
+    # social studies
+    "AP Macroeconomics with Government",
+}

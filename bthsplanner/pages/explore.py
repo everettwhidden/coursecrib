@@ -36,7 +36,7 @@ def course_card(course) -> rx.Component:
         rx.vstack(
             # title + description on top
             rx.vstack(
-                rx.text(course["name"], size="4", weight="bold", color=theme.text, line_height="1.3"),
+                rx.text(course["name"], size="3", weight="bold", color=theme.text, line_height="1.3"),
                 rx.cond(
                     course["summary"] != "",
                     rx.text(course["summary"], size="2", color=theme.text_dim, line_height="1.5"),

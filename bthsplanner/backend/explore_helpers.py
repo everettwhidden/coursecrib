@@ -1,4 +1,4 @@
-from data.courses import COURSE_CATALOG, MAJORS, AP_COURSES, SUMMARIES
+from data.courses import COURSE_CATALOG, MAJORS, AP_COURSES, CORE_COURSES, SUMMARIES
 
 from .helpers import grade_badges, majors_for_course
 
@@ -7,7 +7,10 @@ GRADE_SHORT = {"Freshman": "Fr", "Sophomore": "So", "Junior": "Jr", "Senior": "S
 
 
 def _credit_label(name: str, is_elective: bool) -> str:
-    # what kind of credit it gives, not whether you have to take it
+    # what kind of credit it gives, not whether you have to take it.
+    # core list wins over everything, it's the hand-picked override
+    if name in CORE_COURSES:
+        return "Core"
     if is_elective:
         return "Elective"
     if majors_for_course(name):
