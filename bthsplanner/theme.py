@@ -4,6 +4,7 @@ text = "var(--text)"
 text_dim = "var(--text-dim)"
 border = "var(--border)"
 gradient = "var(--gradient)"
+nav_bar = "var(--nav-bar)"
 year_box = {
     "background_color": lighter_aa_blue,
     "border": f"0.5px solid {border}",
