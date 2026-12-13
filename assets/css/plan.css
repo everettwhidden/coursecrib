@@ -417,42 +417,30 @@ body:has(.library-panel.open) .plan-grid-scroll.overflowing .plan-grid {
 
 /* bottom of each year column: how much room is left, opens the panel */
 .open-slot {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    padding: 10px 12px;
+    padding: 8px 2px 2px;
+    font-size: 14px;
+}
+
+/* plain blue text, same as the add links in the panel and on course pages */
+.open-slot-link {
+    padding: 0;
     border: none;
-    border-radius: 8px;
-    background-color: transparent;
+    background: none;
+    font: inherit;
+    font-weight: 600;
     color: var(--accent);
-    text-align: left;
     cursor: pointer;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.open-slot:hover {
-    background-color: rgba(59, 130, 246, 0.08);
-    border-color: rgba(59, 130, 246, 0.5);
-}
-
-.open-slot.active {
-    background-color: rgba(59, 130, 246, 0.12);
+.open-slot-link:hover,
+.open-slot-link.active {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .open-slot-count {
     color: var(--text-dim);
-    padding-left: 20px;   /* lines up under "Add course", past the plus */
-}
-
-.open-slot.full {
-    justify-content: center;
-    color: var(--text-dim);
-    cursor: default;
-}
-
-.open-slot.full:hover {
-    background-color: transparent;
-    border-color: var(--border);
+    font-size: 14px;
 }
 
 /* the year the panel is adding to */

@@ -9,36 +9,27 @@ YEARS = ["Freshman", "Sophomore", "Junior", "Senior"]
 
 
 def open_slot(period_count: rx.Var, year: str) -> rx.Component:
-    # bottom of each year column. shows how much room is left and opens the panel
+    # bottom row of each year column: blue add link on the left, room left on the right
     open_periods = 10 - period_count
     is_target = PlannerState.is_search_open & (PlannerState.current_modal_grade == year)
-    return rx.cond(
-        period_count >= 10,
-        rx.box(
-            rx.text("Schedule full", font_size="14px", font_weight="500"),
-            class_name="open-slot full",
-        ),
-        rx.el.button(
-            # two lines, the columns are too narrow for both on one
-            rx.vstack(
-                rx.hstack(
-                    rx.icon("plus", size=16),
-                    rx.text("Add course", font_size="14px", font_weight="600"),
-                    spacing="1",
-                    align_items="center",
-                ),
-                rx.text(
-                    open_periods.to_string(),
-                    rx.cond(open_periods == 1, " period open", " periods open"),
-                    font_size="12px",
-                    class_name="open-slot-count",
-                ),
-                spacing="0",
-                align_items="start",
+    return rx.hstack(
+        rx.cond(
+            period_count >= 10,
+            rx.text("Schedule full", class_name="open-slot-count"),
+            rx.el.button(
+                "Add course",
+                on_click=PlannerState.open_search_for_grade(year),
+                class_name=rx.cond(is_target, "open-slot-link active", "open-slot-link"),
             ),
-            on_click=PlannerState.open_search_for_grade(year),
-            class_name=rx.cond(is_target, "open-slot active", "open-slot"),
         ),
+        rx.spacer(),
+        rx.cond(
+            period_count < 10,
+            rx.text(open_periods.to_string(), " open", class_name="open-slot-count"),
+        ),
+        align_items="baseline",
+        width="100%",
+        class_name="open-slot",
     )
 
 
