@@ -92,6 +92,7 @@ def help_page() -> rx.Component:
         align_items="start",
         width="100%",
         max_width="720px",
+        margin_x="auto",
         padding_top="12px",
         padding_bottom="48px",
     )

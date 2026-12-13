@@ -75,7 +75,7 @@ def course_card(course) -> rx.Component:
         on_click=PlannerState.open_explore_course(course["name"]),
         class_name="explore-card",
         border=f"0.5px solid {theme.border}",
-        border_radius="12px",
+        border_radius="8px",
         padding="20px",
         height="165px",
         width="100%",
@@ -192,7 +192,19 @@ def explore_page() -> rx.Component:
             ),
         ),
 
-        # nothing matches the search + filters
+        rx.cond(
+            ExploreState.view_mode == "grid",
+            rx.box(
+                rx.foreach(ExploreState.explore_catalog, course_card),
+                # grid columns are in style.css so phones can drop to one column
+                class_name="explore-grid",
+                width="100%",
+            ),
+            course_table(),
+        ),
+
+        # nothing matches the search + filters. sits after the table so the
+        # column headers stay on top in rows view
         rx.cond(
             ExploreState.explore_catalog_count == 0,
             rx.vstack(
@@ -206,18 +218,6 @@ def explore_page() -> rx.Component:
                 font_size="16px",
                 font_weight="400",
             ),
-        ),
-
-        
-        rx.cond(
-            ExploreState.view_mode == "grid",
-            rx.box(
-                rx.foreach(ExploreState.explore_catalog, course_card),
-                # grid columns are in style.css so phones can drop to one column
-                class_name="explore-grid",
-                width="100%",
-            ),
-            course_table(),
         ),
         rx.vstack(
             rx.text(
