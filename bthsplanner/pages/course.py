@@ -13,7 +13,7 @@ def explore_link(label, on_click, tip: str) -> rx.Component:
             label,
             on_click=[on_click, rx.redirect("/explore")],
             color=theme.text,
-            font_size="16px",
+            font_size="15px",
             font_weight="500",
             underline="hover",
             cursor="pointer",
@@ -90,7 +90,7 @@ def who_takes() -> rx.Component:
             rx.foreach(groups, year_sentence),
             course["fits_note"],
             color=theme.text,
-            font_size="16px",
+            font_size="15px",
             line_height="1.65",
         ),
         spacing="3",
@@ -133,7 +133,7 @@ def external_links() -> rx.Component:
 
 def main_column() -> rx.Component:
     return rx.vstack(
-        rx.text(course["description"], color=theme.text, font_size="16px", line_height="1.65"),
+        rx.text(course["description"], color=theme.text, font_size="15px", line_height="1.65"),
         your_plan(),
         who_takes(),
         external_links(),
@@ -259,7 +259,7 @@ def side_column() -> rx.Component:
 def related_item(item: dict) -> rx.Component:
     return rx.hstack(
         rx.vstack(
-            rx.text(item["name"], color=theme.text, font_size="16px", font_weight="600"),
+            rx.text(item["name"], color=theme.text, font_size="15px", font_weight="600"),
             rx.text(item["summary"], color=theme.text, font_size="14px", max_lines=1),
             rx.text(item["meta"], color=theme.text_dim, font_size="13px"),
             spacing="1",
