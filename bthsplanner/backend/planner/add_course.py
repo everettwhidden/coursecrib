@@ -24,8 +24,6 @@ class AddCourseMixin(rx.State, mixin=True):
 
     current_modal_grade: str = "Junior"
 
-    course_add_year: str = ""            # year picked in the course page panel, "" = first one that fits
-
     # --- Global Pop-up Event Actions ---
     def set_search_query(self, val: str):
         self.search_query = val
@@ -109,99 +107,77 @@ class AddCourseMixin(rx.State, mixin=True):
 
     # --- course page: what this course means for the student's plan ---
 
+    def _is_addable(self, name: str) -> bool:
+        # electives (and language options) can be added year by year, everything else can't
+        return COURSE_CATALOG.get(name, {}).get("is_elective", False) or name in language_opts
+
     @rx.var
     def course_plan_status(self) -> dict[str, str]:
-        # text + button for the bottom of the course page panel.
-        # action is "add", "view" (link to the plan page) or "" for no button
+        # bottom of the course page panel for courses that aren't added year by year.
+        # action is "view" (link to the plan page), "rows" (show course_year_rows) or "" for nothing
         name = self.course_page.get("name", "")
         if not name:
-            return {"text": "", "action": "", "year": "", "label": "", "years": ""}
-        data = COURSE_CATALOG.get(name, {})
+            return {"text": "", "action": "", "label": ""}
+        if self._is_addable(name):
+            return {"text": "", "action": "rows", "label": ""}
 
         in_years = [y for y in YEARS if name in self._courses_for_year(y)]
-        repeatable = data.get("allow_multiple", False)
-        if in_years and not repeatable:
+        if in_years:
             years = " and ".join(y.lower() for y in in_years)
-            return {"text": f"In your {years} year.", "action": "view", "year": in_years[0], "label": "View in plan", "years": ""}
+            return {"text": f"In your {years} year.", "action": "view", "label": "View in plan"}
 
         majors = majors_for_course(name)
-        if majors and name not in CORE_COURSES and not data.get("is_elective", False):
+        if majors and name not in CORE_COURSES:
             who = majors[0] if len(majors) == 1 else ", ".join(majors[:-1]) + " and " + majors[-1]
-            return {"text": f"Only for {who} students. Your plan is {self.major}.", "action": "", "year": "", "label": "", "years": ""}
+            return {"text": f"Only for {who} students. Your major is {self.major}.", "action": "", "label": ""}
 
-        if not data.get("is_elective", False) and name not in language_opts:
-            return {
-                "text": "Not in your plan right now. Core courses are picked from the dropdowns on the Plan page.",
-                "action": "view", "year": "", "label": "Go to plan", "years": "",
-            }
-
-        # electives: every year it could go in. repeatable ones (band, chorus) skip years they're already in
-        fits, reasons = [], set()
-        for year in YEARS:
-            if year in in_years:
-                continue
-            match = next((c for c in self._search_year(year, name) if c["name"] == name), None)
-            if match is None:
-                continue
-            if match["disabled"]:
-                reasons.add(match["reason"])
-            else:
-                fits.append(year)
-
-        already = f"In your {' and '.join(y.lower() for y in in_years)} year. " if in_years else ""
-
-        if fits:
-            year = self.course_add_year if self.course_add_year in fits else fits[0]
-            left = max(0, 10 - self._year_periods(year))
-            periods = "1 period" if left == 1 else f"{left} periods"
-            if len(fits) == 1:
-                text = f"{already}Fits in your {year.lower()} year, which has {periods} open."
-            else:
-                text = f"{already}Fits in {len(fits)} of your years. {year} year has {periods} open."
-            return {
-                "text": text, "action": "add", "year": year,
-                "label": f"Add to {year.lower()} year", "years": ",".join(fits),
-            }
-
-        if in_years:
-            # repeatable course with no other year it fits in
-            return {"text": already.strip(), "action": "view", "year": in_years[0], "label": "View in plan", "years": ""}
-
-        if reasons:
-            if reasons == {"AP limit reached"}:
-                text = "You're at the 3 AP limit in every year it's offered."
-            elif reasons == {"No room"}:
-                text = "No room for it right now. Free up a period in a year it's offered."
-            else:
-                text = "Doesn't fit right now. The years it's offered are full or at the AP limit."
-            return {"text": text, "action": "view", "year": "", "label": "Go to plan", "years": ""}
         return {
-            "text": "Not available with your current plan. It might need a prerequisite or a different grade.",
-            "action": "", "year": "", "label": "", "years": "",
+            "text": "Not in your plan right now. Core courses are picked from the dropdowns on the Plan page.",
+            "action": "view", "label": "Go to plan",
         }
 
     @rx.var
-    def course_fit_years(self) -> list[dict[str, str]]:
-        # options for the year picker, only filled when more than one year works
-        years = self.course_plan_status.get("years", "")
-        if "," not in years:
+    def course_year_rows(self) -> list[dict[str, str]]:
+        # one row per year for electives: what's going on in that year and what you can do.
+        # action is "add", "remove", "blocked" or ""
+        name = self.course_page.get("name", "")
+        if not name or not self._is_addable(name):
             return []
-        short = {"Freshman": "Fr", "Sophomore": "So", "Junior": "Jr", "Senior": "Sr"}
-        return [{"value": y, "label": short[y]} for y in years.split(",")]
+        repeatable = COURSE_CATALOG.get(name, {}).get("allow_multiple", False)
+        in_years = [y for y in YEARS if name in self._courses_for_year(y)]
 
-    def set_course_add_year(self, year: str | list[str]):
-        # radix types this as str | list[str], it's always a str for a single-pick control
-        self.course_add_year = year[0] if isinstance(year, list) else year
+        rows = []
+        for year in YEARS:
+            if year in in_years:
+                action = "remove" if name in self._electives_for(year) else ""
+                rows.append({"year": year, "note": "in your plan", "action": action})
+                continue
+            # "blocked" shows a grayed out Add so the note reads as the reason
+            if in_years and not repeatable:
+                taken = " and ".join(y.lower() for y in in_years)
+                rows.append({"year": year, "note": f"already in {taken}", "action": "blocked"})
+                continue
+            match = next((c for c in self._search_year(year, name) if c["name"] == name), None)
+            if match is None:
+                rows.append({"year": year, "note": "not available", "action": "blocked"})
+            elif match["disabled"]:
+                note = "at AP limit" if match["reason"] == "AP limit reached" else "year is full"
+                rows.append({"year": year, "note": note, "action": "blocked"})
+            else:
+                left = max(0, 10 - self._year_periods(year))
+                rows.append({"year": year, "note": f"{left} open", "action": "add"})
+        return rows
 
-    def add_course_from_page(self):
-        status = self.course_plan_status
-        if status["action"] != "add":
-            return
-        year = status["year"]
+    def add_course_to_year(self, year: str):
         problem = self.add_course(self.course_page["name"], year)
         if problem:
+            # over a limit, or a knock-on change with an undo toast
             return problem
-        return rx.toast.success(f"Added to {year}", class_name="link-toast", duration=1800)
+        return rx.toast.success(f"Added to {year.lower()} year", class_name="link-toast", duration=1800)
+
+    def remove_course_from_year(self, year: str):
+        self.delete_course(self.course_page["name"], year)
+        return rx.toast.info(f"Removed from {year.lower()} year", class_name="link-toast", duration=1800)
 
    #login 
 

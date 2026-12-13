@@ -300,7 +300,8 @@ def _explore_sidebar_panel() -> rx.Component:
                             color_scheme="blue",
                             size="1",
                             on_click=ExploreState.clear_filters,
-                            style={"cursor": "pointer", "font_weight": "600", "margin": "0"},
+                            # radix's blue doesn't match ours, use the accent
+                            style={"cursor": "pointer", "font_weight": "600", "margin": "0", "color": "var(--accent)"},
                         ),
                         width="100%",
                         align_items="center",

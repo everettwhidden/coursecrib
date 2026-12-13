@@ -36,7 +36,7 @@
     --gym_lunch_color: #5e5e5e;
     --gradient: #1D40AE;
     --hover_color: #383838;
-    --accent: #3b82f6;   /* the one blue: selected, active, and hovered links */
+    --accent: #6aa8ff;   /* the one blue: selected, active, and hovered links. lighter in dark so it reads on the dark bg */
     --nav_height : 52px;   /* full nav bar height, sidebars and panels sit right below it */
 }
 

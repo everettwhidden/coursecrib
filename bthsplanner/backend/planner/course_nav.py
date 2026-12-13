@@ -21,7 +21,9 @@ EMPTY_COURSE_PAGE = {
     "subject": "",
     "credit_type": "",
     "fits": [],
+    "fits_by_year": [],
     "fits_note": "",
+    "external_links": [],
 }
 
 
@@ -66,7 +68,6 @@ class CourseNavMixin(rx.State, mixin=True):
             self.course_not_found = True
             return
         self.course_not_found = False
-        self.course_add_year = ""
         self.course_page = course_page_data(name)
         self.related = related_courses(name)
 

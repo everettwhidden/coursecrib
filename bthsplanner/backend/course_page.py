@@ -61,6 +61,27 @@ def course_fits(name: str) -> list[dict]:
     ]
 
 
+def fits_by_year(fits: list[dict]) -> list[dict]:
+    # [{"year": "Junior", "majors": [{"name": .., "sep": ..}]}] for the who takes sentence.
+    # sep goes before each name: "", ", ", " and ", ", and "
+    groups = []
+    for year in ("Junior", "Senior"):
+        names = [f["major"] for f in fits if f["year"] == year]
+        if not names:
+            continue
+        majors = []
+        for i, name in enumerate(names):
+            if i == 0:
+                sep = ""
+            elif i < len(names) - 1:
+                sep = ", "
+            else:
+                sep = " and " if len(names) == 2 else ", and "
+            majors.append({"name": name, "sep": sep})
+        groups.append({"year": year, "majors": majors})
+    return groups
+
+
 def fits_note(credit_type: str, has_majors: bool) -> str:
     # line under the where it fits rows (or instead of them when there are none)
     if credit_type == "Core":
@@ -95,7 +116,14 @@ def course_page_data(name: str) -> dict:
         "subject": subject,
         "credit_type": credit_type,
         "fits": fits,
+        "fits_by_year": fits_by_year(fits),
         "fits_note": fits_note(credit_type, bool(fits)),
+        # external links section, comma separated on the page. label/url/tip each,
+        # so new kinds of links are just more entries here
+        "external_links": [
+            {"label": f"{m} description", "url": MAJORS[m]["url"], "tip": "Go to Brooklyn Tech website"}
+            for m in majors_for_course(name) if MAJORS.get(m, {}).get("url")
+        ],
     }
 
 

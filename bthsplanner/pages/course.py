@@ -41,11 +41,9 @@ def header() -> rx.Component:
     return rx.hstack(
         rx.vstack(
             rx.heading(course["name"], color=theme.text, line_height="1.2", class_name="course-title"),
-            rx.text(
-                course["subject"],
-                rx.cond(course["summary"] != "", " · " + course["summary"].to(str), ""),
-                color=theme.text_dim,
-                class_name="course-subtitle",
+            rx.cond(
+                course["summary"] != "",
+                rx.text(course["summary"], color=theme.text_dim, class_name="course-subtitle"),
             ),
             spacing="1",
             align_items="start",
@@ -71,32 +69,29 @@ def header() -> rx.Component:
     )
 
 
-def fit_row(fit) -> rx.Component:
-    return rx.hstack(
-        major_link(fit["major"]),
-        rx.text(fit["year"] + " year", color=theme.text_dim, font_size="15px"),
-        justify="between",
-        width="100%",
-        padding_y="12px",
-        border_bottom=f"0.5px solid {theme.border}",
+def major_in_sentence(major) -> rx.Component:
+    return rx.fragment(rx.text.span(major["sep"]), major_link(major["name"]))
+
+
+def year_sentence(group) -> rx.Component:
+    # "Junior year in Aerospace Engineering, Electrical Engineering, and Physics. "
+    return rx.fragment(
+        rx.text.span(group["year"], " year in "),
+        rx.foreach(group["majors"].to(list[dict[str, str]]), major_in_sentence),
+        rx.text.span(". "),
     )
 
 
-def where_it_fits() -> rx.Component:
-    fits = course["fits"].to(list[dict[str, str]])
+def who_takes() -> rx.Component:
+    groups = course["fits_by_year"].to(list[dict])
     return rx.vstack(
         rx.text("Who takes", font_size="18px", font_weight="600", color=theme.text),
-        rx.cond(
-            fits.length() > 0,
-            rx.box(
-                rx.foreach(fits, fit_row),
-                width="100%",
-                border_top=f"0.5px solid {theme.border}",
-            ),
-        ),
-        rx.cond(
-            course["fits_note"] != "",
-            rx.text(course["fits_note"], color=theme.text_dim, font_size="15px"),
+        rx.text(
+            rx.foreach(groups, year_sentence),
+            course["fits_note"],
+            color=theme.text,
+            font_size="16px",
+            line_height="1.65",
         ),
         spacing="3",
         align_items="start",
@@ -104,60 +99,122 @@ def where_it_fits() -> rx.Component:
     )
 
 
+def external_link(link, i) -> rx.Component:
+    # comma before every link but the first
+    return rx.fragment(
+        rx.cond(i > 0, rx.text.span(", ", color=theme.text_dim)),
+        rx.tooltip(
+            rx.link(
+                link["label"],
+                href=link["url"],
+                is_external=True,
+                color="var(--accent)",
+                font_weight="500",
+                underline="hover",
+            ),
+            content=link["tip"],
+        ),
+    )
+
+
+def external_links() -> rx.Component:
+    links = course["external_links"].to(list[dict[str, str]])
+    return rx.cond(
+        links.length() > 0,
+        rx.vstack(
+            rx.text("External links", font_size="18px", font_weight="600", color=theme.text),
+            rx.text(rx.foreach(links, external_link), font_size="15px"),
+            spacing="3",
+            align_items="start",
+            width="100%",
+        ),
+    )
+
+
 def main_column() -> rx.Component:
     return rx.vstack(
         rx.text(course["description"], color=theme.text, font_size="16px", line_height="1.65"),
-        where_it_fits(),
+        your_plan(),
+        who_takes(),
+        external_links(),
         spacing="7",
         align_items="start",
         width="100%",
     )
 
 
-def plan_status() -> rx.Component:
-    # bottom of the panel: what this course means for the student's own plan
-    status = PlannerState.course_plan_status
-    return rx.cond(
-        status["text"] != "",
-        rx.vstack(
-            rx.text(status["text"], color=theme.text_dim, font_size="14px", line_height="1.5"),
-            rx.cond(
-                PlannerState.course_fit_years.length() > 0,
-                rx.segmented_control.root(
-                    rx.foreach(
-                        PlannerState.course_fit_years,
-                        lambda y: rx.segmented_control.item(y["label"], value=y["value"]),
-                    ),
-                    value=status["year"],
-                    on_change=PlannerState.set_course_add_year,
-                    size="1",
-                    width="100%",
-                ),
-            ),
+def year_row(row) -> rx.Component:
+    # year, what's going on in it, and add/remove. same row style as who takes
+    return rx.hstack(
+        rx.text(row["year"], color=theme.text, font_size="15px", flex="1"),
+        rx.text(row["note"], color=theme.text_dim, font_size="15px"),
+        rx.box(
             rx.match(
-                status["action"],
-                ("add", rx.button(
-                    status["label"],
-                    on_click=PlannerState.add_course_from_page,
-                    color_scheme="gray",
-                    high_contrast=True,
-                    width="100%",
+                row["action"],
+                ("add", rx.link(
+                    "Add",
+                    on_click=PlannerState.add_course_to_year(row["year"]),
+                    color="var(--accent)",
+                    font_size="15px",
+                    font_weight="600",
+                    underline="hover",
                     cursor="pointer",
                 )),
-                ("view", rx.button(
-                    status["label"],
-                    on_click=rx.redirect("/plan"),
-                    variant="outline",
-                    color_scheme="gray",
-                    width="100%",
+                ("remove", rx.link(
+                    "Remove",
+                    on_click=PlannerState.remove_course_from_year(row["year"]),
+                    color=theme.text_dim,
+                    font_size="15px",
+                    underline="always",
                     cursor="pointer",
+                )),
+                ("blocked", rx.text(
+                    "Add",
+                    color=theme.text_dim,
+                    font_size="15px",
+                    font_weight="600",
+                    opacity="0.45",
+                    cursor="not-allowed",
                 )),
                 rx.fragment(),
             ),
-            spacing="3",
+            width="64px",
+            text_align="right",
+        ),
+        width="100%",
+        align_items="center",
+        padding_y="12px",
+        border_bottom=f"0.5px solid {theme.border}",
+    )
+
+
+def your_plan() -> rx.Component:
+    # what this course means for the student's own plan
+    status = PlannerState.course_plan_status
+    body = rx.match(
+        status["action"],
+        ("rows", rx.box(
+            rx.foreach(PlannerState.course_year_rows, year_row),
             width="100%",
-            padding_top="16px",
             border_top=f"0.5px solid {theme.border}",
+        )),
+        ("view", rx.text(
+            status["text"], " ",
+            rx.link(status["label"], href="/plan", color=theme.text, underline="always"),
+            color=theme.text_dim,
+            font_size="15px",
+        )),
+        rx.text(status["text"], color=theme.text_dim, font_size="15px"),
+    )
+    # nothing to say until a course is loaded
+    return rx.cond(
+        (status["action"] != "") | (status["text"] != ""),
+        rx.vstack(
+            rx.text("Your plan", font_size="18px", font_weight="600", color=theme.text),
+            body,
+            spacing="3",
+            align_items="start",
+            width="100%",
         ),
     )
 
@@ -172,12 +229,25 @@ def side_column() -> rx.Component:
         fact_row("Type", course["credit_type"]),
         fact_row("Level", rx.cond(course["is_ap"], "AP (college level)", "Standard")),
         fact_row(
+            "Majors",
+            rx.cond(
+                course["majors"].to(list[str]).length() > 0,
+                rx.flex(
+                    rx.foreach(course["majors"].to(list[str]), major_link),
+                    direction="column",
+                    row_gap="4px",
+                ),
+                "All majors",
+            ),
+        ),
+        fact_row(
             "Subject",
             explore_link(course["subject"], ExploreState.show_subject(course["subject"]), "View subject courses"),
         ),
-        plan_status(),
         spacing="4",
         align_items="start",
+        # grid rows stretch to the tallest column, keep the panel at its own height
+        align_self="start",
         width="100%",
         padding="20px 22px",
         border_radius="10px",
