@@ -11,7 +11,7 @@ SN_MATH_AFTER = {
     "Pre-Calculus": ["AP Calculus BC", "AP Calculus AB"],
 }
 
-AP_LOTES = ["AP Chinese Language & Culture", "AP French Language & Culture", "AP German Language & Culture", "AP Italian Language & Culture"]
+AP_LOTES = ["AP Chinese Language & Culture", "AP French Language & Culture", "AP German Language & Culture", "AP Italian Language & Culture", "AP Spanish Language & Culture", "Advanced Spanish"]
 
 # sidebars start collapsed at or below this width. same number as the @media rule in style.css
 SIDEBAR_BREAKPOINT = 600
