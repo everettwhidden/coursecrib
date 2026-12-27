@@ -23,8 +23,8 @@ This tool has been proven to be effective through its usage by numerous guidance
 You need Python 3.12 and Node.js (Reflex uses it to build the frontend).
 
 ```bash
-git clone https://github.com/everettwhidden/BTHSPlanner.git
-cd BTHSPlanner
+git clone https://github.com/everettwhidden/coursecrib.git
+cd coursecrib
 
 python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
