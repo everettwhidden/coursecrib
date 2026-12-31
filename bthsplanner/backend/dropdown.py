@@ -25,6 +25,10 @@ def _filter(opts: list, current: str, ap_count: int, taken: set) -> list:
     expanded = _expand_taken(taken)
     other_ap_count = ap_count - (1 if "AP" in current else 0)
     at_limit = other_ap_count >= 3
+    if current not in opts:
+        # something else set this pick (like econ moving to junior year), a dropdown
+        # with a value it doesn't list shows up blank
+        opts = [current, *opts]
     return [
         o for o in opts
         if (o == current or o not in expanded)

@@ -251,3 +251,12 @@ def test_leaving_seminar_only_resets_research(senior_english, after):
     planner, _ = plan_after(
         ["change_so_eng", "AP Capstone Seminar"], ["change_sn_eng", senior_english], ["change_so_eng", "English 10"])
     assert in_year(planner, "Senior")[1]["change_sn_eng"]["value"] == after
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_selected_value_is_always_an_option(name):
+    # otherwise the dropdown shows up blank
+    for number, step in enumerate(CASES[name], 1):
+        for year in step.get("years", []):
+            for d in year["dropdowns"]:
+                assert d["value"] in d["options"], f"step {number}, {year['year']} {d['handler']}"
