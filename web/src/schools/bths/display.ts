@@ -1,5 +1,6 @@
 import type { Display } from "../../ui/display"
 import { ALTERNATING_PAIRS, ALTERNATES_WITH_GYM, COURSE_INFO, MAJOR_INFO, SUMMARIES } from "./catalog"
+import { bthsCatalog } from "./listings"
 import { baseOf, majorHasMath } from "./rules"
 
 // catalog subject -> card label
@@ -49,4 +50,5 @@ export const bthsDisplay: Display = {
   settingLabel: baseOf,
   summary: (course) => SUMMARIES[course],
   subject: (course) => COURSE_INFO[course]?.subject ?? "Other",
+  catalog: bthsCatalog,
 }

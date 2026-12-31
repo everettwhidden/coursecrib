@@ -1,11 +1,21 @@
 // how a school's plan looks. the engine never needs any of this
 import type { Card } from "../engine/cards"
+import type { Listing } from "../engine/explore"
 import type { Plan } from "../engine/types"
 
 export interface Kind {
   id: string      // also the small label on the card
   color: string   // any css color, white text goes on it
   last?: boolean  // sits under the add button and skips the label, like lunch
+}
+
+// everything on the explore page
+export interface Catalog {
+  courses: Listing[]
+  subjects: string[]                     // in the order the filter lists them
+  shortYears?: Record<string, string>    // "Jr", for the table
+  disclaimer?: string
+  feedbackUrl?: string
 }
 
 export interface Display {
@@ -18,4 +28,5 @@ export interface Display {
   settingLabel?: (option: string) => string
   summary?: (course: string) => string | undefined
   subject?: (course: string) => string
+  catalog?: Catalog   // no catalog = no explore page
 }
