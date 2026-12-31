@@ -13,7 +13,7 @@ interface Props {
   course?: Course   // missing for a free period
   kind: Kind
   hint?: string
-  linked: boolean   // clicking it opens the course's page. ones with a dropdown open that instead
+  linked: boolean   // clicking it opens the course's page
   dispatch: Dispatch
 }
 
@@ -32,27 +32,31 @@ export function CourseCard({ card, year, course, kind, hint, linked, dispatch }:
     : toggle ? { label: `${toggle.on ? "Drop" : "Take"} ${name}`, onClick: () => dispatch({ type: "toggle", slot: slot! }) }
     : null
   const off = toggle && !toggle.on
+  // the name opens the dropdown and the rest opens the course's page.
+  // a free period has no page, so all of it is the dropdown
+  const split = !!dropdown && linked && !!course
   // the arrow sticks to the last word, so it never wraps onto a line by itself
   const lastWord = name.split(" ").at(-1)!
   const start = name.slice(0, -lastWord.length)
 
   return (
-    <div className={off ? `${size} off` : size} style={{ background: kind.color }} title={hint}>
+    <div className={`${size}${off ? " off" : ""}${split ? " split" : ""}`} style={{ background: kind.color }} title={hint}>
       <span className="card-title">
         {dropdown ? <>{start}<span className="with-arrow">{lastWord}<ChevronDown /></span></>
           : linked ? <Link className="cover" to={coursePath(slugOf(name))}>{name}</Link> : name}
+        {dropdown && (
+          // invisible select on top: long names can wrap, and phones get their own picker
+          <select
+            aria-label={`${year} ${kind.id}`} value={dropdown.value}
+            onChange={(e) => dispatch({ type: "pick", slot: dropdown.slot, value: e.target.value })}
+          >
+            {dropdown.options.map((o) => <option key={o}>{o}</option>)}
+          </select>
+        )}
       </span>
+      {split && <Link className="cover" to={coursePath(slugOf(name))} aria-label={`View ${name}`} />}
       {!kind.last && <span>{kind.id}</span>}
       {course && <span>{plural(periods, "period")}{half && ", 1 semester"}</span>}
-      {dropdown && (
-        // invisible select on top: long names can wrap, and phones get their own picker
-        <select
-          aria-label={`${year} ${kind.id}`} value={dropdown.value}
-          onChange={(e) => dispatch({ type: "pick", slot: dropdown.slot, value: e.target.value })}
-        >
-          {dropdown.options.map((o) => <option key={o}>{o}</option>)}
-        </select>
-      )}
       {button && (
         <button
           className="card-x" aria-label={button.label} onClick={button.onClick}

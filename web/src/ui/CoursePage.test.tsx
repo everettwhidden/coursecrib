@@ -90,6 +90,17 @@ test("a major link shows just that major on explore", () => {
   expect(screen.getAllByRole("row").slice(1).map((r) => r.querySelector("td")!.textContent)).toEqual(["Hive Care", "Honey Tasting"])
 })
 
+test("dropdown cards also lead to the course, free periods don't", async () => {
+  open("/plan")
+  const upper = within(screen.getByRole("region", { name: "Upper year" }))
+  expect(upper.queryByRole("link", { name: /^View/ })).toBeNull()   // starts as a free period
+  fireEvent.change(upper.getByLabelText("Upper Lab"), { target: { value: "AP Launch Lab" } })
+  click(upper.getByRole("link", { name: "View AP Launch Lab" }))
+  expect(title()).toBe("AP Launch Lab")
+  click(within(screen.getByRole("main")).getByRole("button", { name: "Plan" }))
+  await waitFor(() => expect(location.pathname).toBe("/plan"))
+})
+
 test("the add panel is how you left it after looking at a course", async () => {
   open("/plan")
   click(within(screen.getByRole("region", { name: "Upper year" })).getByRole("button", { name: "Add a course" }))

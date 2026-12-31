@@ -115,7 +115,14 @@ main { flex: 1; min-width: 0; padding: 16px 24px 80px; display: grid; grid-templ
 .card-title { font-weight: 700; }
 .row strong { font-weight: 600; }
 .card option { color: CanvasText; background: Canvas; }
-.card:has(select:hover), .card:has(.cover:hover) { filter: brightness(1.08); }
+/* split cards: the dropdown only covers the name, up to the card's edges */
+.card.split { --strip: -7px -9.5px -4px; }
+.card.split.tight { --strip: -2px -6.5px 0; }
+.split .card-title { position: relative; z-index: 1; }
+.split select { inset: var(--strip); width: calc(100% + 19px); height: calc(100% + 11px); }
+.split.tight select { width: calc(100% + 13px); height: calc(100% + 2px); }
+.split .card-title:has(select:hover)::before { content: ""; position: absolute; inset: var(--strip); z-index: -1; background: rgb(255 255 255 / 0.2); border-radius: 5px 5px 0 0; }
+.card:not(.split):has(select:hover), .card:has(.cover:hover) { filter: brightness(1.08); }
 .card svg, .bar-value svg { display: block; flex-shrink: 0; }
 .card-x { z-index: 1; position: absolute; top: 6px; right: 4px; padding: 4px; border: 0; border-radius: 5px; background: none; opacity: 0.75; }
 .card.off .card-x { opacity: 1; }   /* the whole card is already faded */
