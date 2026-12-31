@@ -231,6 +231,7 @@ class ChoicesMixin(rx.State, mixin=True):
         return self._finish(snapshot, field)
 
     def change_major(self, val: str):
+        self._undo_snapshot = {}   # an old undo would bring the last major back
         self.major = val
         # reset junior and senior courses
         self.j_eng = "English 11"
@@ -396,6 +397,7 @@ class ChoicesMixin(rx.State, mixin=True):
             return
         snapshot = self._export_progress_dict()
         before = self.all_courses
+        self._undo_snapshot = {}   # an old undo would bring the elective back
         electives.remove(course_name)
 
         # an elective can stand in for a required course (ap physics for regents physics),

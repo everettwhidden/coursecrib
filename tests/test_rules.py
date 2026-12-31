@@ -219,3 +219,16 @@ def test_switching_language_drops_the_repeated_elective_and_can_be_undone():
 def test_old_undo_cant_split_the_language_from_the_plan():
     planner, _ = plan_after(credit(GEO), ["change_pre_language", "French I"], ["undo_last"])
     assert planner.sidebar()["language"] in in_year(planner, "Freshman")[0]
+
+
+@pytest.mark.parametrize("setup, change", [
+    ([], major("Finance")),
+    ([add("Weston Research", "Junior")], remove("Weston Research", "Junior")),
+])
+def test_old_undo_is_gone_after_a_major_change_or_delete(setup, change):
+    # seminar offers an undo, then something else changes before it's clicked
+    planner, toasts = plan_after(*setup, ["change_so_eng", "AP Capstone Seminar"], change)
+    assert toasts[-2]["undo"]
+    before = planner.years(), planner.sidebar()
+    planner.do(["undo_last"])
+    assert (planner.years(), planner.sidebar()) == before
