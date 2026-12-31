@@ -134,7 +134,6 @@ class AddCourseMixin(rx.State, mixin=True):
             major=self.major,
             language_base=self.language_base,
             lang_is_accelerated=self.lang_is_accelerated,
-            chose_economics_jr=self.chose_economics_jr,
             took_ap_calc_bc_junior=self.took_ap_calc_bc_junior,
             courses_by_year={y: self._courses_for_year(y) for y in years},
             current_periods=self._year_periods(year),

@@ -276,3 +276,12 @@ def test_switching_language_drops_the_old_languages_electives():
     planner.do(["undo_last"])
     assert "Advanced Spanish" in in_year(planner, "Junior")[0]
     assert "AP Spanish Language & Culture" in in_year(planner, "Senior")[0]
+
+
+@pytest.mark.parametrize("setup", [ECON_JUNIOR_YEAR, [major("Law & Society"), credit(USH)], [major("Chemistry")]])
+def test_ap_macro_with_gov_isnt_in_the_add_panel(setup):
+    # it's a senior history pick, as an elective it would always repeat econ
+    planner, _ = plan_after(*setup)
+    names = {c["name"] for c in planner.state._search_year("Senior", "")}
+    assert "Studio Art" in names
+    assert "AP Macroeconomics with Government" not in names
