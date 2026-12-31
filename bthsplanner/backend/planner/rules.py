@@ -179,8 +179,10 @@ class RulesMixin(rx.State, mixin=True):
         return not (has_us_history and {"econ", "gov"} <= self.major_covers)
     
     @rx.var(cache=True)
-    def chose_gov_jr_finance(self) -> bool:
-        return self.major_covers == {"econ"} and self.j_his == "Participation in Government"
+    def senior_history_done(self) -> bool:
+        # the major or junior year already took care of it, so senior year has no history.
+        # senior.py hides the cards with this and _courses_for_year skips the courses
+        return self.has_macro or self.chose_economics_jr or self.j_his == "Participation in Government"
 
     @rx.var(cache=True)
     def chose_pig_jr(self) -> bool:
@@ -344,10 +346,7 @@ class RulesMixin(rx.State, mixin=True):
 
             if self.sn_math_counts:
                 courses.append(math)
-            # only track senior history rules if they didn't choose economics in junior year
-            if self.has_macro:
-                pass
-            elif not self.chose_economics_jr and not self.chose_pig_jr:
+            if not self.senior_history_done:
                 if self.chose_government_jr:
                     courses.append("Economics")
                 else:

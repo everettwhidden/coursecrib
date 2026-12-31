@@ -11,7 +11,7 @@ import json
 import pytest
 
 from data.courses import MAJORS
-from generate_fixtures import CREDITS, FIXTURE_PATH, SEQUENCES, run_case
+from generate_fixtures import CREDITS, FIXTURE_PATH, SEQUENCES, USH, Planner, credit, major, run_case
 
 CASES = {c["name"]: c["steps"] for c in json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))}
 
@@ -80,3 +80,32 @@ def test_undo_right_after_a_change_puts_the_plan_back():
         for before, change, undo in zip(steps, steps[1:], steps[2:]):
             if undo["action"] == ["undo_last"] and change["toast"] and change["toast"]["undo"]:
                 assert (undo["years"], undo["sidebar"]) == (before["years"], before["sidebar"]), (name, change["action"])
+
+
+# ---------- what the planner should do ----------
+# unlike the saved cases, these say what's right
+
+def plan_after(*actions):
+    planner = Planner()
+    toasts = [planner.do(action) for action in actions]
+    return planner, toasts
+
+
+def in_year(planner, name):
+    year = next(y for y in planner.years() if y["year"] == name)
+    return year["courses"], {d["handler"]: d for d in year["dropdowns"]}
+
+
+GOV = {"Participation in Government", "AP US Government", "AP Comparative Government"}
+
+
+@pytest.mark.parametrize("name", ["Finance", "Chemistry"])
+@pytest.mark.parametrize("senior_pick", ["Participation in Government", "AP US Government"])
+def test_junior_gov_is_not_repeated_senior_year(name, senior_pick):
+    planner, _ = plan_after(
+        major(name), credit(USH), ["change_j_his", "AP US History"],
+        ["change_sn_his", senior_pick], ["change_j_his", "Participation in Government"],
+    )
+    courses, dropdowns = in_year(planner, "Senior")
+    assert not GOV & set(courses)
+    assert "change_sn_his" not in dropdowns

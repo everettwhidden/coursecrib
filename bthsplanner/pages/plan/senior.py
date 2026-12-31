@@ -22,7 +22,7 @@ def senior_column():
         
         dropdown_card("English", DropdownOptions.sn_eng_opts, PlannerState.sn_eng, PlannerState.change_sn_eng),
         rx.cond(
-            ~PlannerState.chose_economics_jr & ~PlannerState.has_macro & ~PlannerState.chose_gov_jr_finance & ~PlannerState.chose_pig_jr,
+            ~PlannerState.senior_history_done,
             rx.fragment(
                 dropdown_card("Social Studies", DropdownOptions.sn_his_opts, PlannerState.sn_his, PlannerState.change_sn_his),
                 rx.cond(
