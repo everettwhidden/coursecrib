@@ -11,7 +11,9 @@ import json
 import pytest
 
 from data.courses import MAJORS
-from generate_fixtures import CREDITS, FIXTURE_PATH, SEQUENCES, USH, Planner, credit, major, run_case
+from generate_fixtures import (
+    CREDITS, FIXTURE_PATH, GEO, SEQUENCES, USH, Planner, add, credit, major, remove, run_case,
+)
 
 CASES = {c["name"]: c["steps"] for c in json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))}
 
@@ -128,3 +130,30 @@ def test_junior_history_without_the_credit_is_only_us_history(name):
 def test_junior_history_with_the_credit_opens_gov_and_econ(name, extra):
     _, dropdowns = in_year(plan_after(major(name), credit(USH))[0], "Junior")
     assert set(dropdowns["change_j_his"]["options"]) == {"AP US History", "AP African American Studies"} | extra
+
+
+FULL_JUNIOR_YEAR = [
+    # ap physics senior year means no regents physics junior year, and band takes that spot
+    major("Finance"), credit(GEO), add("AP Physics I", "Senior"), add("Band", "Junior"),
+]
+
+
+def test_deleting_an_elective_cant_push_a_year_over_the_limit():
+    planner, toasts = plan_after(*FULL_JUNIOR_YEAR, remove("AP Physics I", "Senior"))
+    assert toasts[-1]["kind"] == "error"
+    for part in ("AP Physics I", "Regents Physics", "Over 10 periods junior year"):
+        assert part in toasts[-1]["message"]
+    assert "AP Physics I" in in_year(planner, "Senior")[0]
+    assert all(y["periods"] <= 10 for y in planner.years())
+
+
+def test_course_page_doesnt_say_removed_when_the_delete_is_blocked():
+    planner, _ = plan_after(*FULL_JUNIOR_YEAR)
+    planner.state.course_page = {"name": "AP Physics I"}
+    assert planner.do(["remove_course_from_year", "Senior"])["kind"] == "error"
+
+
+def test_deleting_an_elective_still_works():
+    planner, toasts = plan_after(major("Finance"), add("Band", "Junior"), remove("Band", "Junior"))
+    assert toasts[-1] is None
+    assert "Band" not in in_year(planner, "Junior")[0]

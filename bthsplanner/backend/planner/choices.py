@@ -382,5 +382,16 @@ class ChoicesMixin(rx.State, mixin=True):
 
     def delete_course(self, course_name: str, target_year: str):
         electives = self._electives_for(target_year)
-        if course_name in electives:
-            electives.remove(course_name)
+        if course_name not in electives:
+            return
+        snapshot = self._export_progress_dict()
+        before = self.all_courses
+        electives.remove(course_name)
+
+        # an elective can stand in for a required course (ap physics for regents physics),
+        # so deleting it can bring that one back and overfill a year
+        came_back = self.all_courses - before
+        problem = self._limit_problem()
+        if came_back and problem:
+            self._import_progress_dict(snapshot)
+            return _toast_error(f"Can't remove {course_name}, {' and '.join(sorted(came_back))} would come back. {problem}")

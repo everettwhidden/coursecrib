@@ -215,7 +215,9 @@ class AddCourseMixin(rx.State, mixin=True):
         return rx.toast.success(f"Added to {year.lower()} year", class_name="link-toast", duration=1800)
 
     def remove_course_from_year(self, year: str):
-        self.delete_course(self.course_page["name"], year)
+        problem = self.delete_course(self.course_page["name"], year)
+        if problem:
+            return problem
         return rx.toast.info(f"Removed from {year.lower()} year", class_name="link-toast", duration=1800)
 
    #login 
