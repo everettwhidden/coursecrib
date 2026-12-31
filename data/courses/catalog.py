@@ -1297,7 +1297,7 @@ AP_COURSES = [
     "AP Chemistry",
     "AP Chinese Language & Culture",
     "AP Comparative Government",
-    "AP Computer Science Applications - JAVA",
+    "AP Computer Science Applications",
     "AP Computer Science Principles",
     "AP Cybersecurity",
     "AP English Language & Composition",
@@ -1319,6 +1319,7 @@ AP_COURSES = [
     "AP Statistics",
     "AP Studio Art 2D",
     "AP US Government",
+    "AP US Government / Constitutional Law",
     "AP US History",
     "AP World History",
 ]
