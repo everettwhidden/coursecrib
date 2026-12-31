@@ -178,7 +178,7 @@ main { flex: 1; min-width: 0; padding: 16px 24px 80px; display: grid; grid-templ
 /* ---------- explore ---------- */
 
 /* the sidebar color goes up behind the logo */
-.top-nav::before { content: ""; position: absolute; inset: 0 auto -1px 0; z-index: -1; width: 0; }
+.top-nav::before { content: ""; position: absolute; inset: 0 auto -1px 0; z-index: -1; box-sizing: border-box; width: 0; }   /* * skips ::before, so it needs its own box-sizing */
 body:has(.filters-panel.open) .top-nav::before { width: var(--filters); background: var(--surface); border-right: 1px solid var(--border); }
 
 .filters-panel { display: none; position: sticky; top: var(--nav); flex-shrink: 0; width: var(--filters); height: calc(100dvh - var(--nav)); padding: 16px 24px; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-right: 1px solid var(--border); }
@@ -329,11 +329,11 @@ main.home { display: block; padding: 0; font-size: 17px; line-height: 27.5px; co
 .hero-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hero-links .main-btn { padding: 0 22px; color: #fff; background: #1f66d6; }
 .hero-links .main-btn:hover { background: #1a57b8; text-decoration: none; }
-.about, .home > footer { background: var(--surface); }
+.about, .home-row { background: var(--surface); }
 /* sections go edge to edge, the padding keeps their text in the middle */
-.about { padding: 90px max(24px, 50% - 280px); text-align: center; }
+.about { padding: 90px max(24px, 50% - 280px) 50px; text-align: center; }
 .about p + p { margin-top: 13px; }
-.home-row { display: grid; grid-template-columns: 3fr 4fr; gap: 96px; padding: 90px max(24px, 50% - 516px) 112px; }
+.home-row { display: grid; grid-template-columns: 3fr 4fr; gap: 96px; padding: 50px max(24px, 50% - 516px) 112px; }
 .home .question button { padding-inline: 0; font-size: 17px; line-height: 24px; color: var(--text); }
 .home .answer-text { padding-inline: 0; color: inherit; }
 .home .answer-text a { text-underline-offset: 3px; }
@@ -369,7 +369,8 @@ main.home { display: block; padding: 0; font-size: 17px; line-height: 27.5px; co
   .hero { flex-direction: column; align-items: flex-start; gap: 24px; min-height: 0; padding: 48px 24px 40px; }
   .hero h1 { font-size: 40px; line-height: 44px; }
   .hero img { flex: none; width: min(100%, 520px); align-self: center; }
-  .about, .home-row { padding: 56px 24px; }
+  .about { padding: 56px 24px 32px; }
+  .home-row { padding: 32px 24px 56px; }
   .home h2 { font-size: 28px; line-height: 38px; }
   .home-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 
