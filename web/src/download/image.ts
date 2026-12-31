@@ -62,8 +62,8 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
   font(500, 15)
   write(`${data.major} major`, PAD, PAD + 49, dim)
 
-  box(PAD - 1, TOP - 1, width + 2, height + 2, border)
-  box(PAD, TOP, width, height, colorOf("var(--surface)"))
+  box(PAD, TOP - 1, width + 1, height + 2, border)
+  box(PAD + 1, TOP, width - 1, height, colorOf("var(--surface)"))
 
   years.forEach((year, i) => {
     const x = PAD + i * COLUMN
@@ -87,7 +87,7 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
     let y = TOP + HEADER + SEMESTERS + 2
     year.rows.forEach((row, r) => {
       row.forEach((course, n) => {
-        const cardX = x + 3.5 + n * (course.width + 6)
+        const cardX = x + 4 + n * (course.width + 6)
         box(cardX, y + 1.5, course.width, heights[r]! - 3, colorOf(course.kind.color))
         font(700, 13)
         course.lines.forEach((words, l) => write(words, cardX + 9.5, y + 20 + l * LINE, "#fff"))
