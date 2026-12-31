@@ -21,7 +21,7 @@ export const bthsDisplay: Display = {
     { id: "Required", color: "light-dark(#b86262, #a03648)" },
     { id: "Major", color: "light-dark(#b86262, #a03648)" },
     { id: "Elective", color: "light-dark(#2ca69a, #068278)" },
-    { id: "Phys Ed/Lunch", color: "light-dark(#858589, #32373f)", last: true },
+    { id: "Phys Ed/Lunch", color: "light-dark(#858589, #3c3c3c)", last: true },
   ],
 
   kindOf: ({ course, from, slot }, plan) => {

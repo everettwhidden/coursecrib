@@ -4,11 +4,11 @@
    setting color-scheme straight from js breaks in the build, vite rewrites light-dark() */
 :root {
   color-scheme: light dark;
-  --page: light-dark(#fbfbf8, #171a1e);
-  --surface: light-dark(#ffffff, #1e2328);
+  --page: light-dark(#fbfbf8, #202020);
+  --surface: light-dark(#ffffff, #292929);
   --text: light-dark(#050505, #fafafa);
   --dim: light-dark(rgb(35 36 39), rgb(220 220 220));
-  --border: light-dark(#e2e5ee, #363a44);
+  --border: light-dark(#e2e5ee, #3e3e3e);
   --accent: light-dark(#1f66d6, #6aa8ff);
   --error: light-dark(#c0182f, #f87171);
   --nav: 53px;
@@ -102,8 +102,9 @@ main { flex: 1; min-width: 0; padding: 16px 24px 80px; display: grid; grid-templ
 .card .with-arrow svg { display: inline-block; margin: -2px 0 -2px 3px; vertical-align: middle; }
 .card.tight { padding: 2px 6.5px 1px; line-height: 13.5px; }
 .card.tight .card-title { font-size: 12.5px; line-height: 15.5px; }
-/* course names, on the cards and in the add panel */
-.card-title, .row strong { font-weight: 700; }
+/* course names. a bit lighter in the add panel on purpose */
+.card-title { font-weight: 700; }
+.row strong { font-weight: 600; }
 .card option { color: CanvasText; background: Canvas; }
 .card:has(select:hover) { filter: brightness(1.08); }
 .card svg, .bar-value svg { display: block; flex-shrink: 0; }
