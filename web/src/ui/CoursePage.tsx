@@ -3,7 +3,7 @@ import { factsLine, planStatus, relatedTo, slugOf } from "../engine/coursePage"
 import type { Listing } from "../engine/explore"
 import type { Plan, School } from "../engine/types"
 import type { Catalog } from "./display"
-import { Feedback } from "./Feedback"
+import { CatalogFooter } from "./CatalogFooter"
 import { ArrowLeft, Share } from "./icons"
 import { Link } from "./Link"
 import type { ExploreState } from "./useExplore"
@@ -121,7 +121,7 @@ function Details({ school, catalog, plan, explore, dispatch, course: c }: Omit<P
           ))}
         </ul>
       </section>
-      <Feedback catalog={catalog} />
+      <CatalogFooter catalog={catalog} />
     </>
   )
 }

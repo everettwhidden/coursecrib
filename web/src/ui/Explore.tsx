@@ -3,7 +3,7 @@ import { slugOf } from "../engine/coursePage"
 import type { School } from "../engine/types"
 import type { Catalog } from "./display"
 import { ExploreFilters } from "./ExploreFilters"
-import { Feedback } from "./Feedback"
+import { CatalogFooter } from "./CatalogFooter"
 import { ChevronDown, Funnel, LayoutGrid, List, Search, SortIcon } from "./icons"
 import { Link } from "./Link"
 import type { ExploreState } from "./useExplore"
@@ -52,10 +52,7 @@ export function Explore({ school, catalog, state }: { school: School; catalog: C
 
         {!found.length && <div className="none-found"><p>No courses found</p><p>Maybe try removing a filter?</p></div>}
 
-        <footer>
-          {catalog.disclaimer && <p>{catalog.disclaimer}</p>}
-          <Feedback catalog={catalog} />
-        </footer>
+        <CatalogFooter catalog={catalog} />
       </main>
     </div>
   )

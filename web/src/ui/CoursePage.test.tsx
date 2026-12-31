@@ -132,3 +132,10 @@ test("a bad link says so, and back goes to explore", () => {
   click(within(screen.getByRole("main")).getByRole("button", { name: "Explore" }))
   expect(location.pathname).toBe("/explore")
 })
+
+test("explore and course pages both have the disclaimer", () => {
+  for (const path of ["/explore", "/course/kite-club"]) {
+    open(path)
+    expect(screen.getByText("All of this is made up.")).toBeTruthy()
+  }
+})

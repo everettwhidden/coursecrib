@@ -18,6 +18,7 @@ export const exampleDisplay: Display = {
   ],
   catalog: {
     subjects: ["Outdoors", "Indoors"],
+    disclaimer: "All of this is made up.",
     courses: Object.entries(example.courses).map(([name, course]) => {
       const isElective = ELECTIVES.includes(name)
       const majors = example.majors.filter((major) => example.majorCourses({ major } as never, "Upper").includes(name))

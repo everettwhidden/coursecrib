@@ -24,24 +24,22 @@ export function Home({ text, dark, hasExplore }: { text: HomeText; dark: boolean
         <img src={dark ? text.drawing.dark : text.drawing.light} alt="" width="830" height="560" />
       </div>
 
-      <div className="home-body">
-        <section className="about">
-          <h2>About</h2>
-          <p>{about.text}</p>
-          <p>{about.by}</p>
-        </section>
+      <section className="about">
+        <h2>About</h2>
+        <p>{about.text}</p>
+        <p>{about.by}</p>
+      </section>
 
-        <section className="home-row">
-          <div><h2>Help out</h2><p>{helpOut.text}</p></div>
-          <div>
-            {helpOut.items.map(({ question, answer }, i) => (
-              <Question key={question} question={question} startsOpen={i === 0}>
-                <p>{answer.map((part) => (typeof part === "string" ? part : <Outside key={part.url} {...part} />))}</p>
-              </Question>
-            ))}
-          </div>
-        </section>
-      </div>
+      <section className="home-row">
+        <div><h2>Help out</h2><p>{helpOut.text}</p></div>
+        <div>
+          {helpOut.items.map(({ question, answer }, i) => (
+            <Question key={question} question={question} startsOpen={i === 0}>
+              <p>{answer.map((part) => (typeof part === "string" ? part : <Outside key={part.url} {...part} />))}</p>
+            </Question>
+          ))}
+        </div>
+      </section>
 
       <footer>
         {footer.note}
