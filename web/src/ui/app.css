@@ -103,8 +103,9 @@ main { flex: 1; min-width: 0; padding: 16px 24px 80px; }
 .options { position: fixed; inset: 18dvh 0 auto; z-index: 30; width: 440px; max-height: 72dvh; margin: 0 auto; padding: 4px 20px 20px; overflow-y: auto; overscroll-behavior: contain; background: var(--page); border: 1px solid var(--border); border-radius: 12px; outline: none; animation: fade-in 0.15s; }
 .options header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
 .options h2 { font-size: 18px; }
-.options .bar-item { justify-content: space-between; min-height: 52px; border-top: 1px solid var(--border); }
-.options .credits { flex-direction: column; align-items: stretch; gap: 2px; padding-top: 14px; border-top: 1px solid var(--border); }
+.options header + .bar-item { border-top: 1px solid var(--border); }
+.options .bar-item { justify-content: space-between; min-height: 48px; }
+.options .credits { flex-direction: column; align-items: stretch; gap: 2px; padding-top: 14px; }
 .options .credits .bar-label { line-height: 20px; }
 /* the arrow stays next to the x, so it never wraps onto its own line */
 .options .tag-box:has(.tag) { padding-right: 60px; }
@@ -117,8 +118,9 @@ html:has(.page:not(.away) .options) { overflow: hidden; }
 
 /* ---------- the plan ---------- */
 
-/* scrolls sideways when the years don't fit */
-.table-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+/* scrolls sideways when the years don't fit.
+   no bounce at the ends, the bar on top wouldn't move with it */
+.table-scroll { overflow-x: auto; overscroll-behavior-x: none; }
 /* the years share these rows (subgrid), so a tall card keeps everyone lined up.
    lines are shadows so they don't take up space */
 .table {
