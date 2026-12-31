@@ -122,8 +122,10 @@ html:has(.page:not(.away) .options) { overflow: hidden; }
    no bounce at the ends, the bar on top wouldn't move with it */
 .table-scroll { overflow-x: auto; overscroll-behavior-x: none; }
 /* the years share these rows (subgrid), so a tall card keeps everyone lined up.
-   lines are shadows so they don't take up space */
+   lines are shadows so they don't take up space.
+   clip: safari counts long names in the invisible dropdowns as extra width to scroll */
 .table {
+  overflow: clip;
   display: grid; grid-template: 53.5px 26.5px repeat(var(--rows), minmax(66px, auto)) / repeat(var(--years), minmax(0, 1fr));
   width: 100%; min-width: calc(var(--years) * var(--column)); background: var(--surface); border-radius: 0 0 5px 5px; box-shadow: inset 0 0 0 1px var(--border);
 }
