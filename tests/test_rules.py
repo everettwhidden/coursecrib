@@ -260,3 +260,19 @@ def test_selected_value_is_always_an_option(name):
         for year in step.get("years", []):
             for d in year["dropdowns"]:
                 assert d["value"] in d["options"], f"step {number}, {year['year']} {d['handler']}"
+
+
+def test_switching_language_drops_the_old_languages_electives():
+    planner, toasts = plan_after(
+        major("Finance"), credit("Language"), add("Advanced Spanish", "Junior"),
+        add("AP Spanish Language & Culture", "Senior"), add("Band", "Junior"), ["change_pre_language", "French I"])
+    assert toasts[2:5] == [None, None, None]   # all three fit
+    assert "Advanced Spanish" not in in_year(planner, "Junior")[0]
+    assert "AP Spanish Language & Culture" not in in_year(planner, "Senior")[0]
+    assert "Band" in in_year(planner, "Junior")[0]
+    assert toasts[-1]["undo"]
+    assert "Removed Advanced Spanish from junior year" in toasts[-1]["message"]
+
+    planner.do(["undo_last"])
+    assert "Advanced Spanish" in in_year(planner, "Junior")[0]
+    assert "AP Spanish Language & Culture" in in_year(planner, "Senior")[0]

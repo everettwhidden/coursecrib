@@ -4,7 +4,7 @@ from data.courses import double_alternates
 
 from ..helpers import build_partner_map, next_lang_level
 
-from ..constants import SN_MATH_AFTER, FIELD_LABELS, ELECTIVE_YEARS
+from ..constants import AP_LOTES, SN_MATH_AFTER, FIELD_LABELS, ELECTIVE_YEARS
 
 
 def _toast_error(msg: str):
@@ -75,6 +75,11 @@ class ChoicesMixin(rx.State, mixin=True):
             self.f_lang = next_lang_level(val)
         else:
             self.f_lang = val
+        # ap spanish and advanced spanish don't make sense for a french student
+        for year in ("Junior", "Senior"):
+            for course in list(self._electives_for(year)):
+                if course in AP_LOTES and self.language_base not in course:
+                    self._electives_for(year).remove(course)
         return self._finish(snapshot, "f_lang")
 
     def sync_f_sci(self):
