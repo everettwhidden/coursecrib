@@ -376,6 +376,10 @@ class ChoicesMixin(rx.State, mixin=True):
         snapshot = self._export_progress_dict()
         electives = self._electives_for(target_year)
         if course_name not in electives:
+            covered = self._already_covered(course_name)
+            if covered:
+                self._undo_snapshot = {}   # same as when _finish blocks something
+                return _toast_error(f"Can't add {course_name}, {covered}")
             electives.append(course_name)
         return self._finish(snapshot)
 

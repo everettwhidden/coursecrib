@@ -157,3 +157,25 @@ def test_deleting_an_elective_still_works():
     planner, toasts = plan_after(major("Finance"), add("Band", "Junior"), remove("Band", "Junior"))
     assert toasts[-1] is None
     assert "Band" not in in_year(planner, "Junior")[0]
+
+
+ECON_JUNIOR_YEAR = [
+    major("Computer Engineering"), credit(USH), ["change_j_his", "AP US History"],
+    ["change_sn_his", "None (free period, econ junior year)"],
+]
+
+
+@pytest.mark.parametrize("setup", [ECON_JUNIOR_YEAR, [major("Law & Society"), credit(USH)]])
+def test_elective_cant_repeat_econ_or_gov_from_your_own_picks(setup):
+    before, _ = plan_after(*setup)
+    after, toasts = plan_after(*setup, add("AP Macroeconomics with Government", "Senior"))
+    assert toasts[-1]["kind"] == "error"
+    assert "Economics already covers econ" in toasts[-1]["message"]
+    assert after.years() == before.years()
+
+
+def test_gov_from_the_major_doesnt_block_a_gov_elective():
+    planner, toasts = plan_after(major("Law & Society"), add("AP US Government", "Senior"))
+    assert toasts[-1] is None
+    assert "AP US Government" in in_year(planner, "Senior")[0]
+    assert planner.state.j_his == "Regents US History"

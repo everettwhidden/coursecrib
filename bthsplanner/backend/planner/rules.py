@@ -135,6 +135,17 @@ class RulesMixin(rx.State, mixin=True):
             tags |= COURSE_CATALOG.get(course, {}).get("covers", set())
         return tags
 
+    def _already_covered(self, course: str) -> str:
+        # why this course would repeat econ or gov, or "" if it doesn't. only counts what the
+        # student picked, so law & society can still take a gov class on top of the major's
+        picks = self._courses_for_year("Junior") | self._courses_for_year("Senior")
+        picks -= set(self.junior_major_courses + self.senior_major_courses)
+        for tag in sorted(self._covers([course])):
+            for pick in sorted(picks):
+                if tag in self._covers([pick]):
+                    return f"{pick} already covers {tag}"
+        return ""
+
     # what the major alone covers
     @rx.var(cache=True)
     def major_covers(self) -> set[str]:
@@ -382,9 +393,6 @@ class RulesMixin(rx.State, mixin=True):
             self.j_eng = "English 11"
         if self.j_his in prior_after_so:
             self.j_his = "Regents US History"
-        if self.j_his == "Economics" and self.has_econ_gov_conflict:
-            self.j_his = "Regents US History"
-            self.sn_his = "Economics"
         self.junior_electives = [c for c in self.junior_electives if c not in prior_after_so or COURSE_CATALOG.get(c, {}).get("allow_multiple", False)]
 
         if self.sn_eng in prior_after_jr:
