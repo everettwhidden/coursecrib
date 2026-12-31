@@ -89,7 +89,7 @@ export function App({ school, display }: { school: School; display: Display }) {
       <Activity mode={planning ? "visible" : "hidden"}>
         <div className={planning ? "page" : "page away"}>
           <main>
-            <PlanBar school={school} display={display} plan={plan} dispatch={dispatch} />
+            <PlanBar school={school} display={display} plan={plan} panelOpen={!!addingTo} dispatch={dispatch} />
             {note && <p className="note">{note}</p>}
             <PlanTable school={school} display={display} plan={plan} addingTo={addingTo} onAdd={setAddingTo} dispatch={dispatch} />
           </main>

@@ -4,9 +4,9 @@ const CLOSE_DISTANCE = 0.25   // past a quarter of the sheet's height
 const CLOSE_SPEED = 0.5       // or a flick faster than this, px per ms
 const SLIDE = { duration: 250, easing: "cubic-bezier(0.32, 0.72, 0, 1)" }
 
-// drag a bottom sheet down to close it, phones only.
+// drag a bottom sheet down to close it. does nothing on screens wider than maxWidth.
 // inside a list it only drags once the list is at the top, otherwise it scrolls like normal
-export function useSwipeClose(sheetRef: RefObject<HTMLElement | null>, backdropRef: RefObject<HTMLElement | null>, onClose: () => void) {
+export function useSwipeClose(sheetRef: RefObject<HTMLElement | null>, backdropRef: RefObject<HTMLElement | null>, onClose: () => void, maxWidth = 600) {
   const close = useEffectEvent(onClose)
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export function useSwipeClose(sheetRef: RefObject<HTMLElement | null>, backdropR
         return
       }
       const target = e.target as Element
-      if (closing || e.touches.length > 1 || !matchMedia("(max-width: 600px)").matches || target.closest("input")) return
+      if (closing || e.touches.length > 1 || !matchMedia(`(max-width: ${maxWidth}px)`).matches || target.closest("input")) return
       inList = false
       for (let el: Element | null = target; el && el !== sheet; el = el.parentElement) {
         if (el.scrollTop > 0) return
@@ -88,5 +88,5 @@ export function useSwipeClose(sheetRef: RefObject<HTMLElement | null>, backdropR
       sheet.removeEventListener("touchend", onEnd)
       sheet.removeEventListener("touchcancel", onEnd)
     }
-  }, [sheetRef, backdropRef])
+  }, [sheetRef, backdropRef, maxWidth])
 }

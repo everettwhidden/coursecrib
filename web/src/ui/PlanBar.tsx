@@ -1,20 +1,31 @@
+import { useState } from "react"
 import type { Plan, School } from "../engine/types"
 import type { Display } from "./display"
 import { DownloadMenu } from "./DownloadMenu"
-import { ChevronDown } from "./icons"
+import { ChevronDown, Menu } from "./icons"
+import { OptionsSheet } from "./OptionsSheet"
 import { TagPicker } from "./TagPicker"
+import { useNarrow } from "./useNarrow"
 import type { Dispatch } from "./usePlanner"
 
 interface Props {
   school: School
   display: Display
   plan: Plan
+  panelOpen: boolean   // the add panel takes some of the width
   dispatch: Dispatch
 }
 
-export function PlanBar({ school, display, plan, dispatch }: Props) {
-  return (
-    <div className="plan-bar">
+const PANEL = 380
+
+export function PlanBar({ school, display, plan, panelOpen, dispatch }: Props) {
+  // with a long major and every credit picked, this is about where it stops looking good
+  const taken = panelOpen ? PANEL : 0
+  const small = useNarrow(1149 + taken)
+  const [open, setOpen] = useState(false)
+
+  const options = (
+    <>
       <Picker label="Major" value={plan.major} options={school.majors} onPick={(major) => dispatch({ type: "major", major })} />
       {school.settings.map((s) => (
         <Picker
@@ -32,6 +43,15 @@ export function PlanBar({ school, display, plan, dispatch }: Props) {
           onClear={() => dispatch({ type: "clearCredits" })}
         />
       </div>
+    </>
+  )
+
+  return (
+    <div className={small ? "plan-bar small" : "plan-bar"}>
+      {small
+        ? <button className="options-btn" aria-label="Options" aria-haspopup="dialog" onClick={() => setOpen(true)}><Menu /></button>
+        : options}
+      {small && open && <OptionsSheet onClose={() => setOpen(false)}>{options}</OptionsSheet>}
       <div className="bar-buttons">
         <DownloadMenu school={school} display={display} plan={plan} dispatch={dispatch} />
         <button className="reset" onClick={() => dispatch({ type: "reset" })}>Reset</button>

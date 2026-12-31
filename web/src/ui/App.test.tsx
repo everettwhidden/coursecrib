@@ -8,6 +8,7 @@ import { App } from "./App"
 // uses the made up school, the ui shouldn't need a real one
 beforeEach(() => {
   vi.stubGlobal("matchMedia", () => ({ matches: false }))   // jsdom doesn't have it
+  vi.stubGlobal("innerWidth", 1600)
   render(<App school={example} display={exampleDisplay} />)
 })
 afterEach(() => {
@@ -181,4 +182,20 @@ test("light or dark is remembered once it's picked", () => {
   refresh()
   expect(document.documentElement.dataset.theme).toBe("dark")
   expect(screen.getByRole("button", { name: "Light mode" })).toBeTruthy()
+})
+
+test("the plan's options move into a popup when there's no room", () => {
+  cleanup()
+  vi.stubGlobal("innerWidth", 390)
+  render(<App school={example} display={exampleDisplay} />)
+  expect(screen.queryByLabelText("Major")).toBeNull()
+
+  click(screen.getByRole("button", { name: "Options" }))
+  const sheet = within(screen.getByRole("dialog", { name: "Options" }))
+  fireEvent.change(sheet.getByLabelText("Major"), { target: { value: "Rocketry" } })
+  expect(upper().getByText("Engine Building")).toBeTruthy()
+  expect(screen.getByRole("dialog")).toBeTruthy()   // stays open to change more
+
+  fireEvent.keyDown(document.body, { key: "Escape" })
+  expect(screen.queryByRole("dialog")).toBeNull()
 })

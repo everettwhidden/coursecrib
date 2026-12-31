@@ -55,7 +55,9 @@ a.brand:hover { opacity: 0.7; }
 .nav-tabs a[aria-current]::after { content: ""; position: absolute; inset: auto 0 -4px; height: 2px; background: var(--accent); }
 .nav-tabs svg, .nav-tabs .home-tab { display: none; }
 .page { display: flex; align-items: flex-start; }
-main { flex: 1; min-width: 0; padding: 16px 24px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
+main { flex: 1; min-width: 0; padding: 16px 24px 80px; }
+/* not a grid: safari keeps the old row height when the credits wrap or unwrap */
+.page > main:not(.explore) > * + * { margin-top: 13px; }
 .note { font-size: 13px; color: var(--dim); }
 
 .theme-btn svg { display: block; width: 20px; height: 20px; }
@@ -64,22 +66,27 @@ main { flex: 1; min-width: 0; padding: 16px 24px 80px; display: grid; grid-templ
 
 /* ---------- major, language and credits ---------- */
 
-.plan-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: 25px; min-height: 36px; }
-.bar-buttons { display: flex; gap: 8px; margin-left: auto; }
+.plan-bar { display: flex; align-items: flex-start; column-gap: 25px; min-height: 36px; }
+.bar-buttons { display: flex; flex-shrink: 0; gap: 8px; margin: 2px 0 2px auto; }
 .download { position: relative; }
 .download-btn { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; font-weight: 600; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; }
+.small .download-btn { padding: 0 8px; }
+.small .download-btn span { display: none; }
 .download-btn:hover { background: rgb(128 128 128 / 0.15); }
 .download .tag-menu { left: auto; z-index: 5; width: 170px; }
 .download .tag-menu button { display: flex; align-items: center; gap: 9px; }
 .download .tag-menu .dim { margin-left: auto; }
+.options-btn { display: grid; place-items: center; width: 36px; height: 32px; margin: 2px 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; }
 .reset { height: 32px; padding: 0 14px; font-weight: 600; color: #fff; background: light-dark(#c4414f, #a93f4c); border: 0; border-radius: 5px; }
 .reset:hover { filter: brightness(1.12); }
-.bar-item { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0; border: 0; background: none; text-align: left; }
+.bar-item { position: relative; display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-height: 36px; padding: 0; border: 0; background: none; text-align: left; }
 .bar-label { color: var(--dim); white-space: nowrap; }
-.bar-value { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+.bar-value { display: flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
 .bar-item select, .card select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .bar-item:has(select:focus-visible), .card:has(select:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
-.credits { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* the tags wrap in their own space, so they never push the buttons around */
+.credits { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.credits .bar-label { line-height: 36px; }
 /* no box around these, just the text or the tags. matches the pickers next to it */
 .credits .tag-picker { margin: 0; font-size: 14px; font-weight: 600; }
 .credits .tag-box, .credits .tag-box:focus-within, .credits .tag-box:has([aria-expanded="true"]) { gap: 5px; min-height: 36px; padding: 0; border: 0; background: none; box-shadow: none; }
@@ -88,6 +95,24 @@ main { flex: 1; min-width: 0; padding: 16px 24px 80px; display: grid; grid-templ
 .credits .opener:not(:empty) { position: static; min-height: 36px; padding: 0; color: var(--text); }
 .credits .opener:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .credits .tag-menu { right: auto; z-index: 5; width: max-content; min-width: 100%; font-weight: 400; }
+
+/* when they don't fit: a box in the middle, or a sheet on phones (further down) */
+.backdrop { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / 0.3); }
+.grabber { display: none; flex-shrink: 0; width: 36px; height: 5px; margin: 8px auto -4px; border-radius: 999px; background: rgb(128 128 128 / 0.5); }
+.options { position: fixed; inset: 18dvh 0 auto; z-index: 30; width: 440px; max-height: 72dvh; margin: 0 auto; padding: 4px 20px 20px; overflow-y: auto; overscroll-behavior: contain; background: var(--page); border: 1px solid var(--border); border-radius: 12px; outline: none; animation: fade-in 0.15s; }
+.options header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
+.options h2 { font-size: 18px; }
+.options .bar-item { justify-content: space-between; min-height: 52px; border-top: 1px solid var(--border); }
+.options .credits { flex-direction: column; align-items: stretch; gap: 2px; padding-top: 14px; border-top: 1px solid var(--border); }
+.options .credits .bar-label { line-height: 20px; }
+/* the arrow stays next to the x, so it never wraps onto its own line */
+.options .tag-box:has(.tag) { padding-right: 60px; }
+.options .tag-box:has(.tag) > svg { position: absolute; right: 36px; top: calc(50% - 8px); }
+/* pushes the box taller instead of getting cut off by it */
+.options .tag-menu { position: static; margin-top: 4px; box-shadow: none; }
+.options .tag-menu button { padding: 10px 8px; }
+html:has(.page:not(.away) .options) { overflow: hidden; }
+@keyframes fade-in { from { opacity: 0; } }
 
 /* ---------- the plan ---------- */
 
@@ -312,7 +337,7 @@ main.help { display: block; max-width: 784px; margin: 0 auto; padding: 36px 32px
 .help .answer li + li { margin-top: 6px; }
 .help .answer strong { font-weight: 600; color: var(--text); }
 
-@media (prefers-reduced-motion: reduce) { .answer, .question button, .question svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .options { animation: none !important; } .answer, .question button, .question svg { transition: none; } }
 
 /* ---------- home ---------- */
 
@@ -350,6 +375,7 @@ main.home { display: block; padding: 0; font-size: 17px; line-height: 27.5px; co
 /* ---------- phones ---------- */
 
 /* small tablets too: page tabs move to a floating pill, the toolbar is just icons */
+@keyframes sheet-up { from { transform: translateY(100%); } }
 @media (max-width: 767px) {
   :root { --tabs: 66px; }   /* the pill and the gap under it */
   body { padding-bottom: calc(var(--tabs) + 12px); }
@@ -365,6 +391,12 @@ main.home { display: block; padding: 0; font-size: 17px; line-height: 27.5px; co
   .nav-tabs svg { display: block; width: 22px; height: 22px; }
   .nav-tabs .plan-tab[aria-current] svg { stroke-width: 2.75; }
   .toasts { bottom: calc(var(--tabs) + 10px); }
+
+  /* sheets that come up from the bottom */
+  .grabber { display: block; }
+  /* the space at the bottom is for toasts, so they don't cover the options */
+  .options { inset: auto 0 0; width: auto; max-height: 85dvh; margin: 0; padding: 0 16px 84px; border-width: 1px 0 0; border-radius: 16px 16px 0 0; animation: sheet-up 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
+  body:has(.page:not(.away) .options) .toasts { bottom: 14px; }
 
   .hero { flex-direction: column; align-items: flex-start; gap: 24px; min-height: 0; padding: 48px 24px 40px; }
   .hero h1 { font-size: 40px; line-height: 44px; }
@@ -392,15 +424,10 @@ main.home { display: block; padding: 0; font-size: 17px; line-height: 27.5px; co
 
 @media (max-width: 600px) {
   .phone-only { display: block; }
-  .backdrop { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / 0.3); }
   .top-nav { padding: 0 16px; }
-  .download-btn span { display: none; }
-  .download-btn { padding: 0 8px; }
   main { padding: 10px 16px 80px; }
   .panel { position: fixed; z-index: 30; }
-  .credits { flex-basis: 100%; flex-direction: column; align-items: flex-start; gap: 4px; }
   .panel { inset: auto 0 0; width: 100%; height: 85dvh; border: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; }
-  .grabber { flex-shrink: 0; width: 36px; height: 5px; margin: 8px auto -4px; border-radius: 999px; background: rgb(128 128 128 / 0.5); }
   /* ios zooms into fields with text under 16px */
   input[type="search"], select { font-size: 16px; }
   html:has(.page:not(.away) .backdrop) { overflow: hidden; }
