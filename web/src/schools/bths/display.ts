@@ -13,15 +13,15 @@ const SUBJECT_KINDS: Record<string, string> = {
 
 export const bthsDisplay: Display = {
   kinds: [
-    { id: "English", color: "light-dark(rgb(234 194 17), rgb(235 192 0))" },
-    { id: "Social Studies", color: "light-dark(#a53effdb, #640cf1)" },
-    { id: "Science", color: "light-dark(rgb(41 210 86), rgb(0 171 46))" },
-    { id: "Math", color: "light-dark(rgb(7 127 255), rgb(0 121 249))" },
-    { id: "Language", color: "light-dark(rgb(237 119 23), rgb(233 97 0))" },
-    { id: "Required", color: "light-dark(rgb(205 16 88), rgb(210 17 91))" },
-    { id: "Major", color: "light-dark(rgb(205 16 88), rgb(210 17 91))" },
-    { id: "Elective", color: "light-dark(#00b4d8, #00e5ff)" },
-    { id: "Phys Ed/Lunch", color: "light-dark(#6b6767a3, #5e5e5e)" },
+    { id: "English", color: "light-dark(#bd9b50, #9c7516)" },
+    { id: "Social Studies", color: "light-dark(#957cba, #674ea0)" },
+    { id: "Math", color: "light-dark(#588fbb, #2662a0)" },
+    { id: "Science", color: "light-dark(#75a369, #507630)" },
+    { id: "Language", color: "light-dark(#bf8862, #aa5a28)" },
+    { id: "Required", color: "light-dark(#b86262, #a03648)" },
+    { id: "Major", color: "light-dark(#b86262, #a03648)" },
+    { id: "Elective", color: "light-dark(#2ca69a, #068278)" },
+    { id: "Phys Ed/Lunch", color: "light-dark(#858589, #32373f)", last: true },
   ],
 
   kindOf: ({ course, from, slot }, plan) => {
@@ -41,8 +41,7 @@ export const bthsDisplay: Display = {
   },
 
   majorNote: (major) => MAJOR_INFO[major]?.note,
-  majorsLink: "https://www.bths.edu/apps/pages/index.jsp?uREC_ID=222176&type=d&termREC_ID=&pREC_ID=1201473f",
-  creditsTitle: "Already took in middle school",
+  creditsTitle: "Middle school credits",
   creditLabel: (credit, plan) => {
     if (credit === "Language") return plan.settings.language!
     return credit === "Biology/Living Environment" ? "Biology" : credit

@@ -4,7 +4,8 @@ import type { Plan } from "../engine/types"
 
 export interface Kind {
   id: string      // also the small label on the card
-  color: string   // any css color
+  color: string   // any css color, white text goes on it
+  last?: boolean  // sits under the add button and skips the label, like lunch
 }
 
 export interface Display {
@@ -12,7 +13,6 @@ export interface Display {
   kindOf: (card: Card, plan: Plan) => string
   hint?: (course: string, year: string[]) => string | undefined   // tooltip on a card
   majorNote?: (major: string) => string | undefined
-  majorsLink?: string
   creditsTitle: string
   creditLabel?: (credit: string, plan: Plan) => string
   settingLabel?: (option: string) => string

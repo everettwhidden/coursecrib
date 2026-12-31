@@ -1,6 +1,7 @@
-import { useReducer } from "react"
-import { act, start } from "../engine/actions"
+import { useEffect, useReducer } from "react"
+import { type Result, act, start } from "../engine/actions"
 import type { Action, School, Session, Toast } from "../engine/types"
+import { loadPlan, savePlan } from "./storage"
 
 interface State {
   session: Session
@@ -8,13 +9,35 @@ interface State {
   clicks: number
 }
 
-type Event = Action | { type: "closeToast" }
+type Event = Action | { type: "closeToast" } | { type: "clearCredits" }
+
+// takes every credit off in one step, so one undo brings them all back
+function clearCredits(school: School, before: Session): Result {
+  let session = before
+  for (const credit of before.plan.credits) {
+    const result = act(school, session, { type: "credit", credit, on: false })
+    if (result.toast?.kind === "error") return { session: before, toast: result.toast }
+    session = result.session
+  }
+  return { session: { plan: session.plan, undo: before.plan }, toast: { kind: "info", message: "Cleared credits", undo: true } }
+}
+
+function open(school: School): State {
+  const saved = loadPlan(school)
+  if (!saved) return { session: start(school), toast: null, clicks: 0 }
+  const message = "Some courses changed since your last visit, check your plan"
+  return {
+    session: { plan: saved.plan, undo: null },
+    toast: saved.lostSome ? { kind: "info", message, undo: false, id: 0 } : null,
+    clicks: 0,
+  }
+}
 
 export function usePlanner(school: School) {
   const [state, dispatch] = useReducer(
     (state: State, event: Event): State => {
       if (event.type === "closeToast") return { ...state, toast: null }
-      const { session, toast } = act(school, state.session, event)
+      const { session, toast } = event.type === "clearCredits" ? clearCredits(school, state.session) : act(school, state.session, event)
       const clicks = state.clicks + 1
       // the add panel can cover the plan, so say where it went
       const added: Toast | null =
@@ -24,9 +47,17 @@ export function usePlanner(school: School) {
       return { session, toast: next && { ...next, id: clicks }, clicks }
     },
     school,
-    (school) => ({ session: start(school), toast: null, clicks: 0 }),
+    open,
   )
-  return { plan: state.session.plan, toast: state.toast, dispatch }
+  const { plan } = state.session
+  const touched = state.clicks > 0
+
+  // only after a click, so just opening the page never writes over what's saved
+  useEffect(() => {
+    if (touched) savePlan(school, plan)
+  }, [school, plan, touched])
+
+  return { plan, toast: state.toast, dispatch }
 }
 
 export type Dispatch = ReturnType<typeof usePlanner>["dispatch"]

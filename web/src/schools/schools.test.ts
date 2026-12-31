@@ -1,7 +1,8 @@
 // the same checks on every school, to show the engine doesn't care which one it gets
 import { describe, expect, test } from "vitest"
 import { act, start } from "../engine/actions"
-import { cardsMatch } from "../engine/cards"
+import { type Card, cardsMatch, rowsOf } from "../engine/cards"
+import { restore } from "../engine/saved"
 import { allCourses, countAps, countPeriods, coursesIn, dropdownsIn, electivesFor, planProblem } from "../engine/plan"
 import type { Action, Plan, School, Session } from "../engine/types"
 import { bths } from "./bths"
@@ -77,6 +78,7 @@ describe.each([bths, example])("$name", (school) => {
         expect(planProblem(school, after.plan), where).toBeNull()
         if (toast?.kind === "error") expect(after.plan, where).toEqual(before.plan)
         if (toast?.undo) expect(act(school, after, { type: "undo" }).session.plan, where).toEqual(before.plan)
+        expect(restore(school, JSON.parse(JSON.stringify(after.plan))), `${where} doesn't survive a save`).toEqual({ plan: after.plan, lostSome: false })
         for (const year of school.years) {
           expect(cardsMatch(school, after.plan, year), `${where}, ${year} shows something it doesn't count`).toBe(true)
           for (const d of dropdownsIn(school, after.plan, year)) expect(d.options, where).toContain(d.value)
@@ -84,6 +86,44 @@ describe.each([bths, example])("$name", (school) => {
         session = after
       }
     }
+  })
+})
+
+test("one-semester courses share a row when they're the same length", () => {
+  const school = { ...example, courses: { A: { periods: 1 }, B: { periods: 1, oneSemester: true }, C: { periods: 2, oneSemester: true }, D: { periods: 1, oneSemester: true } } }
+  const cards = ["B", "A", "C", "D", "None (free period)"].map((course): Card => ({ key: course, course, from: "required" }))
+  expect(rowsOf(school, cards).map((row) => row.map((c) => c.course))).toEqual([["B", "D"], ["A"], ["C"], ["None (free period)"]])
+})
+
+describe("old or broken saves", () => {
+  const fresh = start(example).plan
+  const saved = (changes: object) => restore(example, { ...fresh, ...changes })
+
+  test("junk turns into a fresh plan", () => {
+    for (const junk of [null, 5, "hi", [], {}, { picks: 3, electives: "x", credits: {} }]) {
+      expect(restore(example, junk).plan).toEqual(fresh)
+    }
+  })
+
+  test("a course that's gone is dropped and the rest stays", () => {
+    const { plan, lostSome } = saved({
+      major: "Rocketry",
+      picks: { lower_lab: "Old Lab", upper_lab: "AP Launch Lab" },
+      electives: { Lower: ["Kite Club", "Old Club", "constructor"], Upper: [] },
+    })
+    expect(lostSome).toBe(true)
+    expect(plan.major).toBe("Rocketry")
+    expect(plan.picks).toEqual({ lower_lab: "Garden Lab", upper_lab: "AP Launch Lab" })
+    expect(plan.electives.Lower).toEqual(["Kite Club"])
+  })
+
+  test("a plan that breaks the limits now starts over", () => {
+    const tooManyAps = { picks: { ...fresh.picks, upper_lab: "AP Launch Lab" }, electives: { Lower: [], Upper: ["AP Map Making"] } }
+    expect(saved(tooManyAps)).toEqual({ plan: fresh, lostSome: true })
+  })
+
+  test("a slot added after the save gets its default, quietly", () => {
+    expect(saved({ picks: { upper_lab: "AP Launch Lab" } })).toMatchObject({ plan: { picks: { lower_lab: "Garden Lab" } }, lostSome: false })
   })
 })
 

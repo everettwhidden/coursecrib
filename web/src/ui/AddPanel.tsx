@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { countAps, countPeriods, coursesIn, electivesFor } from "../engine/plan"
 import type { Plan, School } from "../engine/types"
 import type { Display } from "./display"
-import { SubjectFilter } from "./SubjectFilter"
+import { TagPicker } from "./TagPicker"
 import type { Dispatch } from "./usePlanner"
 
 interface Props {
@@ -57,7 +57,12 @@ export function AddPanel({ school, display, plan, year, onYear, onClose, dispatc
         <div className="panel-body">
           <p className="dim">{plural(room, "period")} open · {countAps(school, here)} of {school.limits.aps} APs</p>
           <input type="search" placeholder="Search courses" aria-label="Search courses" value={search} onChange={(e) => setSearch(e.target.value)} />
-          {subjects.length > 0 && <SubjectFilter subjects={subjects} picked={picked} onChange={setPicked} />}
+          {subjects.length > 0 && (
+            <TagPicker
+              label="Subjects" empty="Any subject" options={subjects} picked={picked}
+              onAdd={(s) => setPicked([...picked, s])} onRemove={(s) => setPicked(picked.filter((p) => p !== s))} onClear={() => setPicked([])}
+            />
+          )}
           <div className="filters">
             <label><input type="checkbox" checked={fitsOnly} onChange={(e) => setFitsOnly(e.target.checked)} /> Fits my schedule</label>
           </div>

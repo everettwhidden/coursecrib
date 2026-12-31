@@ -41,3 +41,22 @@ export function cardsMatch(school: School, plan: Plan, year: string): boolean {
   const counted = coursesIn(school, plan, year)
   return shown.size === counted.size && [...shown].every((c) => counted.has(c))
 }
+
+// one-semester courses go side by side, two to a row, the same way periods get counted
+export function rowsOf(school: School, cards: Card[]): Card[][] {
+  const rows: Card[][] = []
+  const halfOpen = new Map<number, Card[]>()   // periods -> row still missing its other half
+  for (const card of cards) {
+    const course = school.courses[card.course]
+    const partner = course?.oneSemester ? halfOpen.get(course.periods) : undefined
+    if (partner) {
+      partner.push(card)
+      halfOpen.delete(course!.periods)
+      continue
+    }
+    const row = [card]
+    rows.push(row)
+    if (course?.oneSemester) halfOpen.set(course.periods, row)
+  }
+  return rows
+}

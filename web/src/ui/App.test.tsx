@@ -12,6 +12,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   vi.useRealTimers()
 })
 
@@ -20,7 +21,7 @@ const panel = () => within(screen.getByRole("complementary", { name: "Add course
 const click = (el: HTMLElement) => fireEvent.click(el)
 const pick = (value: string) => fireEvent.change(upper().getByLabelText("Upper Lab"), { target: { value } })
 const addToUpper = (course: string) => {
-  click(upper().getByRole("button", { name: "Add course" }))
+  click(upper().getByRole("button", { name: "Add a course" }))
   click(panel().getByRole("button", { name: `Add ${course}` }))
 }
 
@@ -55,7 +56,7 @@ test("the undo button goes away once something else changes", () => {
 
 test("courses that don't fit are hidden until asked for", () => {
   pick("AP Launch Lab")
-  click(upper().queryByRole("button", { name: "Add course" }) ?? screen.getByRole("region", { name: "Lower year" }).querySelector("button")!)
+  click(upper().queryByRole("button", { name: "Add a course" }) ?? screen.getByRole("region", { name: "Lower year" }).querySelector<HTMLElement>("button.add")!)
   click(panel().getByRole("button", { name: "Upper" }))
   expect(panel().queryByText("AP Map Making")).toBeNull()
   click(panel().getByRole("button", { name: /more that don't fit/ }))
@@ -77,12 +78,12 @@ test("the subject filter takes more than one subject", () => {
   cleanup()
   const subjects: Record<string, string> = { "First Aid": "Health", "Kite Club": "Clubs" }
   render(<App school={example} display={{ ...exampleDisplay, subject: (c) => subjects[c] ?? "Other" }} />)
-  click(upper().getByRole("button", { name: "Add course" }))
+  click(upper().getByRole("button", { name: "Add a course" }))
   const listed = () => panel().queryAllByRole("button", { name: /^Add / }).map((b) => b.getAttribute("aria-label"))
   const all = listed()
   expect(all.length).toBeGreaterThan(2)
 
-  click(panel().getByRole("button", { name: "Subjects: any" }))
+  click(panel().getByRole("button", { name: "Subjects: none" }))
   click(panel().getByRole("button", { name: "Health" }))
   expect(panel().queryByRole("button", { name: "Health" })).toBeNull()   // moved to the box
   expect(listed()).toEqual(["Add First Aid"])
@@ -99,4 +100,61 @@ test("the subject filter takes more than one subject", () => {
   expect(panel().queryByRole("button", { name: "Health" })).toBeNull()
   fireEvent.keyDown(document.body, { key: "Escape" })
   expect(screen.queryByRole("complementary", { name: "Add courses" })).toBeNull()
+})
+
+const refresh = () => {
+  cleanup()
+  render(<App school={example} display={exampleDisplay} />)
+}
+
+test("the plan is still there after a refresh", () => {
+  addToUpper("Kite Club")
+  pick("AP Launch Lab")
+  refresh()
+  expect(upper().getByText("Kite Club")).toBeTruthy()
+  expect(upper().getByText("Launch Safety")).toBeTruthy()
+  expect(screen.getByRole("status").textContent).toBe("")
+})
+
+test("opening the page doesn't touch what's saved, and a bad save doesn't crash it", () => {
+  expect(localStorage.length).toBe(0)
+  addToUpper("Kite Club")
+  const key = localStorage.key(0)!
+
+  const old = localStorage.getItem(key)!.replace("Kite Club", "Old Club")
+  localStorage.setItem(key, old)
+  refresh()
+  expect(screen.getByRole("status").textContent).toContain("Some courses changed")
+  expect(localStorage.getItem(key)).toBe(old)
+
+  localStorage.setItem(key, "{oops")
+  refresh()
+  expect(upper().getByText("4/8 periods")).toBeTruthy()
+})
+
+test("works when the browser blocks storage", () => {
+  const blocked = () => { throw new Error("blocked") }
+  const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(blocked)
+  const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked)
+  refresh()
+  addToUpper("Kite Club")
+  expect(upper().getByText("Kite Club")).toBeTruthy()
+  get.mockRestore()
+  set.mockRestore()
+})
+
+test("credits move between the list and the box, and clearing them can be undone", () => {
+  const box = (picked: string) => screen.getByRole("button", { name: `Already took: ${picked}` })
+  click(box("none"))
+  click(screen.getByRole("button", { name: "Garden Lab" }))
+  expect(box("Garden Lab")).toBeTruthy()
+  expect(screen.queryByRole("button", { name: "Garden Lab" })).toBeNull()
+
+  click(screen.getByRole("button", { name: "Clear already took" }))
+  expect(box("none")).toBeTruthy()
+  click(screen.getByRole("button", { name: "Undo" }))
+  expect(box("Garden Lab")).toBeTruthy()
+
+  click(screen.getByRole("button", { name: "Remove Garden Lab" }))
+  expect(box("none")).toBeTruthy()
 })

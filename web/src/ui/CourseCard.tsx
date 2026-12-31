@@ -1,42 +1,60 @@
 import type { Card } from "../engine/cards"
+import type { Course } from "../engine/types"
+import type { Kind } from "./display"
+import { ChevronDown, Plus, X } from "./icons"
 import type { Dispatch } from "./usePlanner"
 
 interface Props {
   card: Card
   year: string
-  label: string
-  color: string
+  course?: Course   // missing for a free period
+  kind: Kind
   hint?: string
   dispatch: Dispatch
 }
 
-export function CourseCard({ card, year, label, color, hint, dispatch }: Props) {
-  const { course, dropdown, toggle, slot } = card
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
+
+export function CourseCard({ card, year, course, kind, hint, dispatch }: Props) {
+  const { course: name, dropdown, toggle, slot } = card
+  const half = course?.oneSemester
+  // trades days with another class, so it only takes up one of its periods. the tooltip explains it
+  const periods = (course?.periods ?? 0) - (course?.alternates ? 1 : 0)
+  // long names take two lines in half a card, so everything gets a bit tighter
+  const size = half ? (name.length > 18 ? "card half tight" : "card half") : "card"
+
+  const button =
+    card.from === "elective" ? { label: `Remove ${name}`, onClick: () => dispatch({ type: "removeElective", course: name, year }) }
+    : toggle ? { label: `${toggle.on ? "Drop" : "Take"} ${name}`, onClick: () => dispatch({ type: "toggle", slot: slot! }) }
+    : null
+  const off = toggle && !toggle.on
+  // the arrow sticks to the last word, so it never wraps onto a line by itself
+  const lastWord = name.split(" ").at(-1)!
+  const start = name.slice(0, -lastWord.length)
+
   return (
-    <div className={toggle && !toggle.on ? "card off" : "card"} style={{ "--kind": color } as React.CSSProperties} title={hint}>
-      <div className="card-text">
-        <span className="card-label">{label}</span>
-        <span className="card-title">{course}{dropdown && <span className="arrow" aria-hidden> ▾</span>}</span>
-        {dropdown && (
-          // invisible select on top of the text: long names can wrap, and phones get their own picker
-          <select
-            aria-label={`${year} ${label}`} value={dropdown.value}
-            onChange={(e) => dispatch({ type: "pick", slot: dropdown.slot, value: e.target.value })}
-          >
-            {dropdown.options.map((o) => <option key={o}>{o}</option>)}
-          </select>
-        )}
-      </div>
-      {toggle && slot && (
-        <button
-          className="card-btn" disabled={toggle.locked} title={toggle.locked ? "You have to keep at least one" : undefined}
-          aria-label={toggle.on ? `Drop ${course}` : `Take ${course}`} onClick={() => dispatch({ type: "toggle", slot })}
+    <div className={off ? `${size} off` : size} style={{ background: kind.color }} title={hint}>
+      <span className="card-title">
+        {dropdown ? <>{start}<span className="with-arrow">{lastWord}<ChevronDown /></span></> : name}
+      </span>
+      {!kind.last && <span>{kind.id}</span>}
+      {course && <span>{plural(periods, "period")}{half && ", 1 semester"}</span>}
+      {dropdown && (
+        // invisible select on top: long names can wrap, and phones get their own picker
+        <select
+          aria-label={`${year} ${kind.id}`} value={dropdown.value}
+          onChange={(e) => dispatch({ type: "pick", slot: dropdown.slot, value: e.target.value })}
         >
-          {toggle.on ? "×" : "+"}
-        </button>
+          {dropdown.options.map((o) => <option key={o}>{o}</option>)}
+        </select>
       )}
-      {card.from === "elective" && (
-        <button className="card-btn" aria-label={`Remove ${course}`} onClick={() => dispatch({ type: "removeElective", course, year })}>×</button>
+      {button && (
+        <button
+          className="card-x" aria-label={button.label} onClick={button.onClick}
+          disabled={toggle?.locked} title={toggle?.locked ? "You have to keep at least one" : undefined}
+        >
+          {off ? <Plus /> : <X />}
+        </button>
       )}
     </div>
   )
