@@ -4,7 +4,7 @@ from data.courses import double_alternates
 
 from ..helpers import build_partner_map, next_lang_level
 
-from ..constants import SN_MATH_AFTER, FIELD_LABELS, ELECTIVE_YEARS
+from ..constants import AP_LOTES, SN_MATH_AFTER, FIELD_LABELS, ELECTIVE_YEARS
 
 
 def _toast_error(msg: str):
@@ -61,7 +61,7 @@ class ChoicesMixin(rx.State, mixin=True):
                 self.f_lang = self.pre_language
             
         
-        if credit in ("Biology/Living Environment", "Algebra I"):
+        if credit == "Biology/Living Environment":
             self.sync_f_sci()
         
         return self._finish(snapshot, note=note)
@@ -69,11 +69,18 @@ class ChoicesMixin(rx.State, mixin=True):
     pre_language: str = "Spanish I"
 
     def change_pre_language(self, val: str):
+        snapshot = self._export_progress_dict()
         self.pre_language = val
         if self.pre_credits.get("Language", False):
             self.f_lang = next_lang_level(val)
         else:
             self.f_lang = val
+        # ap spanish and advanced spanish don't make sense for a french student
+        for year in ("Junior", "Senior"):
+            for course in list(self._electives_for(year)):
+                if course in AP_LOTES and self.language_base not in course:
+                    self._electives_for(year).remove(course)
+        return self._finish(snapshot, "f_lang")
 
     def sync_f_sci(self):
         has_bio = self.pre_credits.get("Biology/Living Environment", False)
@@ -136,7 +143,7 @@ class ChoicesMixin(rx.State, mixin=True):
     def _export_progress_dict(self) -> dict:
         return {
             "major": self.major,
-            "f_sci": self.f_sci,  "f_lang": self.f_lang,
+            "f_sci": self.f_sci,  "f_lang": self.f_lang, "pre_language": self.pre_language,
             "so_eng": self.so_eng, "so_hist": self.so_hist,
             "j_eng": self.j_eng, "j_his": self.j_his, "j_phys": self.j_phys, "j_math": self.j_math,
             "sn_eng": self.sn_eng, "sn_his": self.sn_his, "sn_ec": self.sn_ec, "sn_gov": self.sn_gov, "sn_math": self.sn_math,
@@ -154,6 +161,7 @@ class ChoicesMixin(rx.State, mixin=True):
         self.major = data.get("major", self.major)
         self.f_sci = data.get("f_sci", self.f_sci)
         self.f_lang = data.get("f_lang", self.f_lang)
+        self.pre_language = data.get("pre_language", self.pre_language)
         self.so_eng = data.get("so_eng", self.so_eng)
         self.so_hist = data.get("so_hist", self.so_hist)
         self.j_eng = data.get("j_eng", self.j_eng)
@@ -228,6 +236,7 @@ class ChoicesMixin(rx.State, mixin=True):
         return self._finish(snapshot, field)
 
     def change_major(self, val: str):
+        self._undo_snapshot = {}   # an old undo would bring the last major back
         self.major = val
         # reset junior and senior courses
         self.j_eng = "English 11"
@@ -240,7 +249,10 @@ class ChoicesMixin(rx.State, mixin=True):
         self.sn_gov = "Participation in Government"
         self.junior_electives = []
         self.senior_electives = []
+        self.sn_math_active = True
         self.sn_math = "Multivariable Calculus" if self.math_is_accelerated else "AP Calculus BC"
+        if val == "Applied Mathematics" and self.j_math == "AP Calculus AB":
+            self.sn_math = "AP Calculus BC"
 
 
     def change_f_sci(self, val: str):
@@ -258,7 +270,8 @@ class ChoicesMixin(rx.State, mixin=True):
             if self.senior_ap_count < 3:
                 self.sn_eng = "AP Capstone Research"
                 
-        else:
+        elif self.sn_eng == "AP Capstone Research":
+            # research needs seminar, anything else is fine to keep
             self.sn_eng = "Creative Writing"
         
         return self._finish(snapshot, "so_eng")
@@ -376,11 +389,27 @@ class ChoicesMixin(rx.State, mixin=True):
         snapshot = self._export_progress_dict()
         electives = self._electives_for(target_year)
         if course_name not in electives:
+            covered = self._already_covered(course_name)
+            if covered:
+                self._undo_snapshot = {}   # same as when _finish blocks something
+                return _toast_error(f"Can't add {course_name}, {covered}")
             electives.append(course_name)
         return self._finish(snapshot)
 
 
     def delete_course(self, course_name: str, target_year: str):
         electives = self._electives_for(target_year)
-        if course_name in electives:
-            electives.remove(course_name)
+        if course_name not in electives:
+            return
+        snapshot = self._export_progress_dict()
+        before = self.all_courses
+        self._undo_snapshot = {}   # an old undo would bring the elective back
+        electives.remove(course_name)
+
+        # an elective can stand in for a required course (ap physics for regents physics),
+        # so deleting it can bring that one back and overfill a year
+        came_back = self.all_courses - before
+        problem = self._limit_problem()
+        if came_back and problem:
+            self._import_progress_dict(snapshot)
+            return _toast_error(f"Can't remove {course_name}, {' and '.join(sorted(came_back))} would come back. {problem}")

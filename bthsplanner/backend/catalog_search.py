@@ -14,7 +14,6 @@ def search_electives(
     major: str,
     language_base: str,
     lang_is_accelerated: bool,
-    chose_economics_jr: bool,
     took_ap_calc_bc_junior: bool,
     courses_by_year: dict[str, set],
     current_periods: int,
@@ -51,7 +50,8 @@ def search_electives(
         if name in active_courses and not data.get("allow_multiple", False):
             continue
 
-        if name == "AP Macroeconomics with Government" and not chose_economics_jr:
+        # picked from the senior history dropdown, as an elective it would repeat econ
+        if name == "AP Macroeconomics with Government":
             continue
         if name in ("Linear Algebra", "Multivariable Calculus") and not took_ap_calc_bc_junior:
             continue

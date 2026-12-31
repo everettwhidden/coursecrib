@@ -22,7 +22,7 @@ def senior_column():
         
         dropdown_card("English", DropdownOptions.sn_eng_opts, PlannerState.sn_eng, PlannerState.change_sn_eng),
         rx.cond(
-            ~PlannerState.chose_economics_jr & ~PlannerState.has_macro & ~PlannerState.chose_gov_jr_finance & ~PlannerState.chose_pig_jr,
+            ~PlannerState.senior_history_done,
             rx.fragment(
                 dropdown_card("Social Studies", DropdownOptions.sn_his_opts, PlannerState.sn_his, PlannerState.change_sn_his),
                 rx.cond(
@@ -60,17 +60,14 @@ def senior_column():
                 rx.cond(
                     PlannerState.senior_math_override != "",
                     rx.cond(
-                        PlannerState.took_ap_calc_bc_junior,
-                        # took bc junior year: math majors get multivariable, everyone else picks multi or lin alg
+                        PlannerState.major == "Applied Mathematics",
+                        # math majors don't get a choice: multivariable after bc, otherwise bc
+                        course_card("Major", PlannerState.sn_math),
                         rx.cond(
-                            PlannerState.major == "Applied Mathematics",
-                            course_card("Major", "Multivariable Calculus"),
+                            PlannerState.took_ap_calc_bc_junior,
+                            # took calc junior year: pick multi or lin alg
                             dropdown_card("Major", DropdownOptions.sn_math_opts, PlannerState.sn_math, PlannerState.change_sn_math),
-                        ),
-                        # no bc yet: math majors must take bc, everyone else chooses a calc
-                        rx.cond(
-                            PlannerState.major == "Applied Mathematics",
-                            course_card("Major", "AP Calculus BC"),
+                            # no calc yet: pick one
                             dropdown_card("Major", DropdownOptions.sn_calcs, PlannerState.sn_math, PlannerState.change_sn_math),
                         ),
                     ),
