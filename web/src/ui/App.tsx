@@ -89,8 +89,11 @@ export function App({ school, display }: { school: School; display: Display }) {
       <Activity mode={planning ? "visible" : "hidden"}>
         <div className={planning ? "page" : "page away"}>
           <main>
-            <PlanBar school={school} display={display} plan={plan} panelOpen={!!addingTo} dispatch={dispatch} />
-            {note && <p className="note">{note}</p>}
+            {/* sits on top of the table like its first row, but doesn't scroll sideways with it */}
+            <div className="plan-top">
+              <PlanBar school={school} display={display} plan={plan} panelOpen={!!addingTo} dispatch={dispatch} />
+              {note && <p className="note">{note}</p>}
+            </div>
             <PlanTable school={school} display={display} plan={plan} addingTo={addingTo} onAdd={setAddingTo} dispatch={dispatch} />
           </main>
 

@@ -56,9 +56,7 @@ a.brand:hover { opacity: 0.7; }
 .nav-tabs svg, .nav-tabs .home-tab { display: none; }
 .page { display: flex; align-items: flex-start; }
 main { flex: 1; min-width: 0; padding: 16px 24px 80px; }
-/* not a grid: safari keeps the old row height when the credits wrap or unwrap */
-.page > main:not(.explore) > * + * { margin-top: 13px; }
-.note { font-size: 13px; color: var(--dim); }
+.note { padding: 2px 0 4px; font-size: 13px; color: var(--dim); }
 
 .theme-btn svg { display: block; width: 20px; height: 20px; }
 .theme-btn { margin-right: -8px; padding: 8px; border: 0; border-radius: 6px; background: none; color: var(--dim); }
@@ -66,6 +64,9 @@ main { flex: 1; min-width: 0; padding: 16px 24px 80px; }
 
 /* ---------- major, language and credits ---------- */
 
+/* the line under it is the table's own border.
+   keep main and this out of grids: safari holds on to the old height when the credits wrap or unwrap */
+.plan-top { padding: 7px 8px 7px 12px; background: var(--surface); border: 1px solid var(--border); border-bottom: 0; border-radius: 5px 5px 0 0; }
 .plan-bar { display: flex; align-items: flex-start; column-gap: 25px; min-height: 36px; }
 .bar-buttons { display: flex; flex-shrink: 0; gap: 8px; margin: 2px 0 2px auto; }
 .download { position: relative; }
@@ -122,7 +123,7 @@ html:has(.page:not(.away) .options) { overflow: hidden; }
    lines are shadows so they don't take up space */
 .table {
   display: grid; grid-template: 53.5px 26.5px repeat(var(--rows), minmax(66px, auto)) / repeat(var(--years), minmax(0, 1fr));
-  width: 100%; min-width: calc(var(--years) * var(--column)); background: var(--surface); border-radius: 5px; box-shadow: inset 0 0 0 1px var(--border);
+  width: 100%; min-width: calc(var(--years) * var(--column)); background: var(--surface); border-radius: 0 0 5px 5px; box-shadow: inset 0 0 0 1px var(--border);
 }
 .year { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
 .year + .year { box-shadow: inset 1px 0 var(--border); }

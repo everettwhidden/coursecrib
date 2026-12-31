@@ -21,7 +21,7 @@ const PANEL = 380
 export function PlanBar({ school, display, plan, panelOpen, dispatch }: Props) {
   // with a long major and every credit picked, this is about where it stops looking good
   const taken = panelOpen ? PANEL : 0
-  const small = useNarrow(1149 + taken)
+  const small = useNarrow(1173 + taken)
   const [open, setOpen] = useState(false)
 
   const options = (
