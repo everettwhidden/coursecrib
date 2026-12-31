@@ -241,6 +241,8 @@ class ChoicesMixin(rx.State, mixin=True):
         self.junior_electives = []
         self.senior_electives = []
         self.sn_math = "Multivariable Calculus" if self.math_is_accelerated else "AP Calculus BC"
+        if val == "Applied Mathematics" and self.j_math == "AP Calculus AB":
+            self.sn_math = "AP Calculus BC"
 
 
     def change_f_sci(self, val: str):

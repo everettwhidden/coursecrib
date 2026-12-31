@@ -179,3 +179,20 @@ def test_gov_from_the_major_doesnt_block_a_gov_elective():
     assert toasts[-1] is None
     assert "AP US Government" in in_year(planner, "Senior")[0]
     assert planner.state.j_his == "Regents US History"
+
+
+@pytest.mark.parametrize("actions, expected", [
+    # calc bc doesn't fit junior year, so the geometry credit gives ab
+    ([major("Applied Mathematics"), ["change_j_eng", "AP English Language & Composition"], add("Band", "Junior"),
+      credit(GEO)], "AP Calculus BC"),
+    # calc ab carried over from another major
+    ([major("Chemistry"), credit(GEO), ["change_j_math", "AP Calculus AB"], major("Applied Mathematics")], "AP Calculus BC"),
+    ([major("Applied Mathematics"), credit(GEO)], "Multivariable Calculus"),
+    ([major("Applied Mathematics")], "AP Calculus BC"),
+])
+def test_applied_math_senior_card_matches_what_counts(actions, expected):
+    planner, _ = plan_after(*actions)
+    shown = {c["value"] for c in planner.cards()["Senior"]}
+    counted = set(in_year(planner, "Senior")[0])
+    calcs = {"AP Calculus BC", "Multivariable Calculus"}
+    assert shown & calcs == counted & calcs == {expected}

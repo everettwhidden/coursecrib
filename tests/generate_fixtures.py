@@ -311,6 +311,8 @@ SEQUENCES = {
     "applied math with calc ab junior year": [
         major("Applied Mathematics"), ["change_j_eng", "AP English Language & Composition"],
         add("Band", "Junior"), credit(GEO), UNDO],
+    "calc ab junior year then switch to applied math": [
+        major("Chemistry"), credit(GEO), ["change_j_math", "AP Calculus AB"], major("Applied Mathematics")],
     "finance with a senior gov ap and junior gov": [
         major("Finance"), credit(USH), ["change_j_his", "AP US History"],
         ["change_sn_his", "AP US Government"], ["change_j_his", "Participation in Government"]],
