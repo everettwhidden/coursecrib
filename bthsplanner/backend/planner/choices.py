@@ -61,7 +61,7 @@ class ChoicesMixin(rx.State, mixin=True):
                 self.f_lang = self.pre_language
             
         
-        if credit in ("Biology/Living Environment", "Algebra I"):
+        if credit == "Biology/Living Environment":
             self.sync_f_sci()
         
         return self._finish(snapshot, note=note)

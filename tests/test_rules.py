@@ -12,7 +12,7 @@ import pytest
 
 from data.courses import MAJORS
 from generate_fixtures import (
-    CREDITS, FIXTURE_PATH, GEO, SEQUENCES, USH, Planner, add, credit, major, remove, run_case,
+    BIO, CREDITS, FIXTURE_PATH, GEO, SEQUENCES, USH, Planner, add, credit, major, remove, run_case,
 )
 
 CASES = {c["name"]: c["steps"] for c in json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))}
@@ -232,3 +232,11 @@ def test_old_undo_is_gone_after_a_major_change_or_delete(setup, change):
     before = planner.years(), planner.sidebar()
     planner.do(["undo_last"])
     assert (planner.years(), planner.sidebar()) == before
+
+
+@pytest.mark.parametrize("on", [True, False])
+def test_algebra_credit_leaves_freshman_science_alone(on):
+    planner, toasts = plan_after(
+        credit(BIO), credit("Algebra I", not on), ["change_f_sci", "AP Biology"], credit("Algebra I", on))
+    assert "AP Biology" in in_year(planner, "Freshman")[0]
+    assert toasts[-1] is None
