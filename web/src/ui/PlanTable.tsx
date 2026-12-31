@@ -1,8 +1,9 @@
-import { cardsIn, rowsOf } from "../engine/cards"
+import { rowsOf } from "../engine/cards"
 import { countAps, countPeriods, coursesIn } from "../engine/plan"
 import type { Plan, School } from "../engine/types"
 import { CourseCard } from "./CourseCard"
 import type { Display } from "./display"
+import { sortCards } from "./sortCards"
 import type { Dispatch } from "./usePlanner"
 
 interface Props {
@@ -20,9 +21,7 @@ export function PlanTable({ school, display, plan, addingTo, onAdd, dispatch }: 
 
   const years = school.years.map((year) => {
     const courses = coursesIn(school, plan, year)
-    const cards = cardsIn(school, plan, year)
-      .map((card) => ({ card, kind: kindOf(display.kindOf(card, plan)), ap: catalog[card.course]?.isAp ?? false }))
-      .sort((a, b) => display.kinds.indexOf(a.kind) - display.kinds.indexOf(b.kind) || Number(b.ap) - Number(a.ap))
+    const cards = sortCards(school, display, plan, year)
     const inOrder = (last: boolean) => rowsOf(school, cards.filter((c) => !!c.kind.last === last).map((c) => c.card))
 
     const open = limits.periods - countPeriods(school, courses)

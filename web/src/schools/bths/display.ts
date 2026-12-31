@@ -15,6 +15,7 @@ const SUBJECT_KINDS: Record<string, string> = {
 }
 
 export const bthsDisplay: Display = {
+  shortName: "Brooklyn Tech",
   kinds: [
     { id: "English", color: "light-dark(#dfae5a, #9c7516)" },
     { id: "Social Studies", color: "light-dark(#957cba, #674ea0)" },
@@ -22,7 +23,7 @@ export const bthsDisplay: Display = {
     { id: "Science", color: "light-dark(#75a369, #507630)" },
     { id: "Language", color: "light-dark(#bf8862, #aa5a28)" },
     { id: "Required", color: "light-dark(#b86262, #a03648)" },
-    { id: "Major", color: "light-dark(#b86262, #a03648)" },
+    { id: "Major", color: "light-dark(#b86262, #a03648)", major: true },
     { id: "Elective", color: "light-dark(#2ca69a, #068278)" },
     { id: "Phys Ed/Lunch", color: "light-dark(#858589, #3c3c3c)", last: true },
   ],

@@ -1,5 +1,6 @@
 import type { Plan, School } from "../engine/types"
 import type { Display } from "./display"
+import { DownloadMenu } from "./DownloadMenu"
 import { ChevronDown } from "./icons"
 import { TagPicker } from "./TagPicker"
 import type { Dispatch } from "./usePlanner"
@@ -31,7 +32,10 @@ export function PlanBar({ school, display, plan, dispatch }: Props) {
           onClear={() => dispatch({ type: "clearCredits" })}
         />
       </div>
-      <button className="reset" onClick={() => dispatch({ type: "reset" })}>Reset</button>
+      <div className="bar-buttons">
+        <DownloadMenu school={school} display={display} plan={plan} dispatch={dispatch} />
+        <button className="reset" onClick={() => dispatch({ type: "reset" })}>Reset</button>
+      </div>
     </div>
   )
 }

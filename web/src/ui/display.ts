@@ -6,6 +6,7 @@ import type { Plan } from "../engine/types"
 export interface Kind {
   id: string      // also the small label on the card
   color: string   // any css color, white text goes on it
+  major?: boolean // counts toward the major, gets a * in the pdf
   last?: boolean  // sits under the add button and skips the label, like lunch
 }
 
@@ -36,6 +37,7 @@ export interface HomeText {
 }
 
 export interface Display {
+  shortName?: string   // for downloads, the full name if missing
   kinds: Kind[]   // cards show up in this order
   kindOf: (card: Card, plan: Plan) => string
   hint?: (course: string, year: string[]) => string | undefined   // tooltip on a card

@@ -1,12 +1,15 @@
 // the same checks on every school, to show the engine doesn't care which one it gets
 import { describe, expect, test } from "vitest"
+import { planData } from "../download/planData"
 import { act, start } from "../engine/actions"
 import { type Card, cardsMatch, rowsOf } from "../engine/cards"
 import { restore } from "../engine/saved"
 import { allCourses, countAps, countPeriods, coursesIn, dropdownsIn, electivesFor, planProblem } from "../engine/plan"
 import type { Action, Plan, School, Session } from "../engine/types"
 import { bths } from "./bths"
+import { bthsDisplay } from "./bths/display"
 import { example } from "./example"
+import { exampleDisplay } from "./example/display"
 
 function run(school: School, ...actions: Action[]) {
   let session = start(school)
@@ -47,7 +50,7 @@ function random(seed: number) {
   }
 }
 
-describe.each([bths, example])("$name", (school) => {
+describe.each([{ ...bths, display: bthsDisplay }, { ...example, display: exampleDisplay }])("$name", ({ display, ...school }) => {
   test("only uses courses in its catalog", () => {
     const known = (c: string) => c in school.courses || school.freePeriods.includes(c)
     for (const major of school.majors) {
@@ -82,6 +85,12 @@ describe.each([bths, example])("$name", (school) => {
         for (const year of school.years) {
           expect(cardsMatch(school, after.plan, year), `${where}, ${year} shows something it doesn't count`).toBe(true)
           for (const d of dropdownsIn(school, after.plan, year)) expect(d.options, where).toContain(d.value)
+        }
+        // what the spreadsheet's formulas do has to match what the page counts
+        for (const { year, courses, periods, aps } of planData(school, display, after.plan).years) {
+          expect(new Set(courses.map((c) => c.name)), `${where}, ${year} download`).toEqual(coursesIn(school, after.plan, year))
+          expect(Math.ceil(courses.reduce((sum, c) => sum + c.cost, 0)), `${where}, ${year} download periods`).toBe(periods)
+          expect(courses.filter((c) => c.name.startsWith("AP ")).length, `${where}, ${year} download aps`).toBe(aps)
         }
         session = after
       }
