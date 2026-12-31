@@ -12,6 +12,10 @@ export const exampleDisplay: Display = {
   ],
   kindOf: ({ from }) => (from === "major" ? "Major" : from === "elective" ? "Elective" : from === "slot" ? "Lab" : "Core"),
   creditsTitle: "Already took",
+  help: [
+    { title: "Basics", items: [{ question: "Is this school real?", answer: "No." }] },
+    { title: "Limits", items: [{ question: "How long is a day?", answer: "It depends.", list: [["Lower", "8 periods"], ["Upper", "8 periods"]] }] },
+  ],
   catalog: {
     subjects: ["Outdoors", "Indoors"],
     courses: Object.entries(example.courses).map(([name, course]) => {

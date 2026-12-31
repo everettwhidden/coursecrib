@@ -147,3 +147,23 @@ export const Share = () => (
     <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
   </Icon>
 )
+
+export const ChevronRight = () => <Icon><path d="m9 18 6-6-6-6" /></Icon>
+
+export const Info = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4" />
+    <path d="M12 8h.01" />
+  </Icon>
+)
+
+export const InfoFilled = () => (
+  <Icon>
+    <circle fill="currentColor" cx="12" cy="12" r="10" />
+    <g stroke="var(--page)">
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </g>
+  </Icon>
+)

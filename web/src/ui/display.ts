@@ -18,6 +18,11 @@ export interface Catalog {
   feedbackUrl?: string
 }
 
+export interface HelpGroup {
+  title: string
+  items: { question: string; answer: string; list?: [label: string, text: string][] }[]
+}
+
 export interface Display {
   kinds: Kind[]   // cards show up in this order
   kindOf: (card: Card, plan: Plan) => string
@@ -29,4 +34,5 @@ export interface Display {
   summary?: (course: string) => string | undefined
   subject?: (course: string) => string
   catalog?: Catalog   // no catalog = no explore page
+  help?: HelpGroup[]
 }

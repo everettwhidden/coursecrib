@@ -4,6 +4,7 @@ import { flushSync } from "react-dom"
 
 export const PLAN = "/plan"
 export const EXPLORE = "/explore"
+export const HELP = "/help"
 const COURSE = "/course/"
 
 // the plan is also the home page for now
@@ -13,7 +14,7 @@ const subscribe = (update: () => void) => {
   return () => removeEventListener("popstate", update)
 }
 
-const spots: Record<string, number> = {}   // how far down plan and explore were
+const spots: Record<string, number> = {}   // how far down each page was
 
 export function usePage() {
   const path = useSyncExternalStore(subscribe, read)
