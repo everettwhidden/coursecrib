@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { slugOf } from "../engine/coursePage"
 import { countAps, countPeriods, coursesIn, electivesFor } from "../engine/plan"
 import type { Plan, School } from "../engine/types"
@@ -7,6 +7,7 @@ import { Link } from "./Link"
 import { TagPicker } from "./TagPicker"
 import { coursePath } from "./usePage"
 import type { Dispatch } from "./usePlanner"
+import { useSwipeClose } from "./useSwipeClose"
 
 interface Props {
   school: School
@@ -24,6 +25,9 @@ export function AddPanel({ school, display, plan, year, onYear, onClose, dispatc
   const [search, setSearch] = useState("")
   const [picked, setPicked] = useState<string[]>([])
   const [fitsOnly, setFitsOnly] = useState(true)
+  const sheet = useRef<HTMLElement>(null)
+  const backdrop = useRef<HTMLDivElement>(null)
+  useSwipeClose(sheet, backdrop, onClose)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose() }
@@ -48,8 +52,9 @@ export function AddPanel({ school, display, plan, year, onYear, onClose, dispatc
 
   return (
     <>
-      <div className="backdrop phone-only" onClick={onClose} />
-      <aside className="panel" aria-label="Add courses">
+      <div className="backdrop phone-only" ref={backdrop} onClick={onClose} />
+      <aside className="panel" ref={sheet} aria-label="Add courses">
+        <div className="grabber phone-only" />
         <header>
           <h2>Add courses</h2>
           <button className="icon-btn" onClick={onClose} aria-label="Close">×</button>

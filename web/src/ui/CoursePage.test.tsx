@@ -139,3 +139,10 @@ test("explore and course pages both have the disclaimer", () => {
     expect(screen.getByText("All of this is made up.")).toBeTruthy()
   }
 })
+
+test("each page has its own tab title", () => {
+  const titles = ["/plan", "/explore", "/help", "/course/kite-club", "/course/nope"].map((path) => { open(path); return document.title })
+  expect(titles).toEqual(["Plan Your Courses", "Explore Courses", "Help", "Kite Club", "Course not found"].map((t) => `CourseCrib - ${t}`))
+  click(link("Plan"))
+  expect(document.title).toBe("CourseCrib - Plan Your Courses")
+})

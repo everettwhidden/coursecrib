@@ -1,5 +1,6 @@
 import { Activity, useEffect, useState } from "react"
 import type { School } from "../engine/types"
+import { slugOf } from "../engine/coursePage"
 import { AddPanel } from "./AddPanel"
 import { CoursePage } from "./CoursePage"
 import type { Display } from "./display"
@@ -44,6 +45,16 @@ export function App({ school, display }: { school: School; display: Display }) {
   const helping = !!help && path === HELP
   const atHome = !!home && path === HOME
   const planning = !exploring && !onCourse && !helping && !atHome
+
+  const page =
+    atHome ? null
+    : exploring ? "Explore Courses"
+    : helping ? "Help"
+    : onCourse ? catalog.courses.find((c) => slugOf(c.name) === slug)?.name ?? "Course not found"
+    : "Plan Your Courses"
+  useEffect(() => {
+    document.title = page ? `CourseCrib - ${page}` : "CourseCrib"
+  }, [page])
 
   return (
     <>
