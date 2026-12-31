@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { example } from "../schools/example"
+import { exampleDisplay } from "../schools/example/display"
+import { App } from "./App"
+
+// uses the made up school, the ui shouldn't need a real one
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }))   // jsdom doesn't have it
+  render(<App school={example} display={exampleDisplay} />)
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
+const upper = () => within(screen.getByRole("region", { name: "Upper year" }))
+const panel = () => within(screen.getByRole("complementary", { name: "Add courses" }))
+const click = (el: HTMLElement) => fireEvent.click(el)
+const pick = (value: string) => fireEvent.change(upper().getByLabelText("Upper Lab"), { target: { value } })
+const addToUpper = (course: string) => {
+  click(upper().getByRole("button", { name: "Add course" }))
+  click(panel().getByRole("button", { name: `Add ${course}` }))
+}
+
+test("shows each year with its counts", () => {
+  expect(screen.getAllByRole("region")).toHaveLength(2)
+  expect(upper().getByText("4/8 periods")).toBeTruthy()
+  expect(upper().getByText("0/1 APs")).toBeTruthy()
+})
+
+test("picking a course updates the plan", () => {
+  pick("AP Launch Lab")
+  expect(upper().getByText("Launch Safety")).toBeTruthy()
+  expect(upper().getByText("1/1 APs")).toBeTruthy()
+})
+
+test("a side effect can be undone from the toast", () => {
+  addToUpper("First Aid")
+  pick("AP Launch Lab")
+  expect(screen.getByRole("status").textContent).toContain("Removed First Aid from upper year")
+  click(screen.getByRole("button", { name: "Undo" }))
+  expect(upper().getByText("First Aid")).toBeTruthy()
+  expect(upper().queryByText("Launch Safety")).toBeNull()
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
+})
+
+test("the undo button goes away once something else changes", () => {
+  addToUpper("First Aid")
+  pick("AP Launch Lab")
+  fireEvent.change(screen.getByLabelText("Major"), { target: { value: "Rocketry" } })
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
+})
+
+test("courses that don't fit are hidden until asked for", () => {
+  pick("AP Launch Lab")
+  click(upper().queryByRole("button", { name: "Add course" }) ?? screen.getByRole("region", { name: "Lower year" }).querySelector("button")!)
+  click(panel().getByRole("button", { name: "Upper" }))
+  expect(panel().queryByText("AP Map Making")).toBeNull()
+  click(panel().getByRole("button", { name: /more that don't fit/ }))
+  expect(panel().getByText("AP Map Making")).toBeTruthy()
+})
+
+test("electives can be removed, and toasts close on their own", () => {
+  vi.useFakeTimers()
+  addToUpper("Kite Club")
+  expect(screen.getByRole("status").textContent).toContain("Added to upper year")
+  fireEvent.click(upper().getByRole("button", { name: "Remove Kite Club" }))
+  expect(upper().queryByText("Kite Club")).toBeNull()
+  addToUpper("Kite Club")
+  act(() => { vi.advanceTimersByTime(5000) })
+  expect(screen.getByRole("status").textContent).toBe("")
+})
+
+test("the subject filter takes more than one subject", () => {
+  cleanup()
+  const subjects: Record<string, string> = { "First Aid": "Health", "Kite Club": "Clubs" }
+  render(<App school={example} display={{ ...exampleDisplay, subject: (c) => subjects[c] ?? "Other" }} />)
+  click(upper().getByRole("button", { name: "Add course" }))
+  const listed = () => panel().queryAllByRole("button", { name: /^Add / }).map((b) => b.getAttribute("aria-label"))
+  const all = listed()
+  expect(all.length).toBeGreaterThan(2)
+
+  click(panel().getByRole("button", { name: "Subjects: any" }))
+  click(panel().getByRole("button", { name: "Health" }))
+  expect(panel().queryByRole("button", { name: "Health" })).toBeNull()   // moved to the box
+  expect(listed()).toEqual(["Add First Aid"])
+  click(panel().getByRole("button", { name: "Clubs" }))
+  expect(listed().sort()).toEqual(["Add First Aid", "Add Kite Club"])
+  click(panel().getByRole("button", { name: "Remove Health" }))
+  expect(listed()).toEqual(["Add Kite Club"])
+  expect(panel().getByRole("button", { name: "Health" })).toBeTruthy()   // and back
+  click(panel().getByRole("button", { name: "Clear subjects" }))
+  expect(listed()).toEqual(all)
+
+  // first escape closes the menu, second one the panel
+  fireEvent.keyDown(document.body, { key: "Escape" })
+  expect(panel().queryByRole("button", { name: "Health" })).toBeNull()
+  fireEvent.keyDown(document.body, { key: "Escape" })
+  expect(screen.queryByRole("complementary", { name: "Add courses" })).toBeNull()
+})

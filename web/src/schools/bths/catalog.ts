@@ -3,6 +3,7 @@ import type { Course } from "../../engine/types"
 import coursesJson from "./data/courses.json"
 import listsJson from "./data/lists.json"
 import majorsJson from "./data/majors.json"
+import summariesJson from "./data/summaries.json"
 
 interface CourseInfo {
   description: string
@@ -29,9 +30,12 @@ interface MajorInfo {
 
 export const COURSE_INFO: Record<string, CourseInfo> = coursesJson
 export const MAJOR_INFO: Record<string, MajorInfo> = majorsJson
+export const SUMMARIES: Record<string, string> = summariesJson
 export const LANGUAGES = listsJson.languages
+export const ALTERNATING_PAIRS = listsJson.alternatingPairs
+export const ALTERNATES_WITH_GYM = listsJson.alternatesWithGym
 
-const ALTERNATING = [...listsJson.alternatingPairs.flat(), ...listsJson.alternatesWithGym]
+const ALTERNATING = [...ALTERNATING_PAIRS.flat(), ...ALTERNATES_WITH_GYM]
 
 // "AP US Government / Constitutional Law" also counts as each half
 function halves(name: string): string[] | undefined {

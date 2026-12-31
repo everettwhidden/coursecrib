@@ -1,6 +1,7 @@
 // the same checks on every school, to show the engine doesn't care which one it gets
 import { describe, expect, test } from "vitest"
 import { act, start } from "../engine/actions"
+import { cardsMatch } from "../engine/cards"
 import { allCourses, countAps, countPeriods, coursesIn, dropdownsIn, electivesFor, planProblem } from "../engine/plan"
 import type { Action, Plan, School, Session } from "../engine/types"
 import { bths } from "./bths"
@@ -77,6 +78,7 @@ describe.each([bths, example])("$name", (school) => {
         if (toast?.kind === "error") expect(after.plan, where).toEqual(before.plan)
         if (toast?.undo) expect(act(school, after, { type: "undo" }).session.plan, where).toEqual(before.plan)
         for (const year of school.years) {
+          expect(cardsMatch(school, after.plan, year), `${where}, ${year} shows something it doesn't count`).toBe(true)
           for (const d of dropdownsIn(school, after.plan, year)) expect(d.options, where).toContain(d.value)
         }
         session = after

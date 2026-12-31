@@ -1,4 +1,7 @@
 import { createRoot } from "react-dom/client"
+import { bths } from "./schools/bths"
+import { bthsDisplay } from "./schools/bths/display"
+import { App } from "./ui/App"
+import "./ui/app.css"
 
-// no ui yet, this just proves the setup builds
-createRoot(document.getElementById("root")!).render(<p>Nothing here yet</p>)
+createRoot(document.getElementById("root")!).render(<App school={bths} display={bthsDisplay} />)
