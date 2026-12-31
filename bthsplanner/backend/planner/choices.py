@@ -265,7 +265,8 @@ class ChoicesMixin(rx.State, mixin=True):
             if self.senior_ap_count < 3:
                 self.sn_eng = "AP Capstone Research"
                 
-        else:
+        elif self.sn_eng == "AP Capstone Research":
+            # research needs seminar, anything else is fine to keep
             self.sn_eng = "Creative Writing"
         
         return self._finish(snapshot, "so_eng")

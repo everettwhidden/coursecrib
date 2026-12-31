@@ -240,3 +240,14 @@ def test_algebra_credit_leaves_freshman_science_alone(on):
         credit(BIO), credit("Algebra I", not on), ["change_f_sci", "AP Biology"], credit("Algebra I", on))
     assert "AP Biology" in in_year(planner, "Freshman")[0]
     assert toasts[-1] is None
+
+
+@pytest.mark.parametrize("senior_english, after", [
+    ("AP English Literature & Composition", "AP English Literature & Composition"),
+    ("Drama", "Drama"),
+    ("AP Capstone Research", "Creative Writing"),
+])
+def test_leaving_seminar_only_resets_research(senior_english, after):
+    planner, _ = plan_after(
+        ["change_so_eng", "AP Capstone Seminar"], ["change_sn_eng", senior_english], ["change_so_eng", "English 10"])
+    assert in_year(planner, "Senior")[1]["change_sn_eng"]["value"] == after
