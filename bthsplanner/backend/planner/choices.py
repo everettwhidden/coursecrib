@@ -69,11 +69,13 @@ class ChoicesMixin(rx.State, mixin=True):
     pre_language: str = "Spanish I"
 
     def change_pre_language(self, val: str):
+        snapshot = self._export_progress_dict()
         self.pre_language = val
         if self.pre_credits.get("Language", False):
             self.f_lang = next_lang_level(val)
         else:
             self.f_lang = val
+        return self._finish(snapshot, "f_lang")
 
     def sync_f_sci(self):
         has_bio = self.pre_credits.get("Biology/Living Environment", False)
@@ -136,7 +138,7 @@ class ChoicesMixin(rx.State, mixin=True):
     def _export_progress_dict(self) -> dict:
         return {
             "major": self.major,
-            "f_sci": self.f_sci,  "f_lang": self.f_lang,
+            "f_sci": self.f_sci,  "f_lang": self.f_lang, "pre_language": self.pre_language,
             "so_eng": self.so_eng, "so_hist": self.so_hist,
             "j_eng": self.j_eng, "j_his": self.j_his, "j_phys": self.j_phys, "j_math": self.j_math,
             "sn_eng": self.sn_eng, "sn_his": self.sn_his, "sn_ec": self.sn_ec, "sn_gov": self.sn_gov, "sn_math": self.sn_math,
@@ -154,6 +156,7 @@ class ChoicesMixin(rx.State, mixin=True):
         self.major = data.get("major", self.major)
         self.f_sci = data.get("f_sci", self.f_sci)
         self.f_lang = data.get("f_lang", self.f_lang)
+        self.pre_language = data.get("pre_language", self.pre_language)
         self.so_eng = data.get("so_eng", self.so_eng)
         self.so_hist = data.get("so_hist", self.so_hist)
         self.j_eng = data.get("j_eng", self.j_eng)

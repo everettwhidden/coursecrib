@@ -203,3 +203,19 @@ def test_switching_major_turns_senior_math_back_on(name):
     # applied math and liu have no +/x button, so off would be stuck off
     planner, _ = plan_after(credit(GEO), ["toggle_sn_math"], major(name))
     assert "Multivariable Calculus" in in_year(planner, "Senior")[0]
+
+
+def test_switching_language_drops_the_repeated_elective_and_can_be_undone():
+    planner, toasts = plan_after(major("Finance"), add("Chinese I", "Senior"), ["change_pre_language", "Chinese I"])
+    assert "Chinese I" not in in_year(planner, "Senior")[0]
+    assert toasts[-1] == {"kind": "info", "message": "Removed Chinese I from senior year", "undo": True}
+
+    planner.do(["undo_last"])
+    assert planner.sidebar()["language"] == "Spanish I"
+    assert "Spanish I" in in_year(planner, "Freshman")[0]
+    assert "Chinese I" in in_year(planner, "Senior")[0]
+
+
+def test_old_undo_cant_split_the_language_from_the_plan():
+    planner, _ = plan_after(credit(GEO), ["change_pre_language", "French I"], ["undo_last"])
+    assert planner.sidebar()["language"] in in_year(planner, "Freshman")[0]
