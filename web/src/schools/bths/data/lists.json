@@ -1,0 +1,80 @@
+{
+  "apCourses": [
+    "AP African American Studies",
+    "AP Biology",
+    "AP Business with Personal Finance",
+    "AP Calculus AB",
+    "AP Calculus BC",
+    "AP Capstone Research",
+    "AP Capstone Seminar",
+    "AP Chemistry",
+    "AP Chinese Language & Culture",
+    "AP Comparative Government",
+    "AP Computer Science Applications",
+    "AP Computer Science Principles",
+    "AP Cybersecurity",
+    "AP English Language & Composition",
+    "AP English Literature & Composition",
+    "AP Environmental Science",
+    "AP European History",
+    "AP French Language & Culture",
+    "AP German Language & Culture",
+    "AP Human Geography",
+    "AP Italian Language & Culture",
+    "AP Macroeconomics / AP Microeconomics",
+    "AP Macroeconomics with Government",
+    "AP Physics C: Electricity & Magnetism",
+    "AP Physics C: Mechanics",
+    "AP Physics I",
+    "AP Physics II",
+    "AP Psychology",
+    "AP Spanish Language & Culture",
+    "AP Statistics",
+    "AP Studio Art 2D",
+    "AP US Government",
+    "AP US Government / Constitutional Law",
+    "AP US History",
+    "AP World History"
+  ],
+  "coreCourses": [
+    "AP Calculus AB",
+    "AP Calculus BC",
+    "AP English Language & Composition",
+    "AP Macroeconomics with Government",
+    "Pre-Calculus"
+  ],
+  "languages": [
+    "Chinese I",
+    "French I",
+    "German I",
+    "Italian I",
+    "Spanish I"
+  ],
+  "alternatingPairs": [
+    [
+      "English 9",
+      "Design & Drafting for Production (DDP)"
+    ],
+    [
+      "Architectural Drawing with AutoCAD",
+      "PLTW Civil Engineering & Architecture"
+    ],
+    [
+      "PLTW Digital Electronics",
+      "Robotics Engineering"
+    ]
+  ],
+  "alternatesWithGym": [
+    "PLTW Digital Electronics"
+  ],
+  "colors": {
+    "english_color": "var(--english_color)",
+    "history_color": "var(--history_color)",
+    "science_color": "var(--science_color)",
+    "math_color": "var(--math_color)",
+    "lang_color": "var(--lang_color)",
+    "req_courses": "var(--req_courses)",
+    "elective_color": "var(--elective_color)",
+    "gym_lunch_color": "var(--gym_lunch_color)"
+  }
+}
