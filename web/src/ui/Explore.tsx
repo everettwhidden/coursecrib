@@ -1,10 +1,14 @@
 import { type Listing, ORDERS, findCourses, plural } from "../engine/explore"
+import { slugOf } from "../engine/coursePage"
 import type { School } from "../engine/types"
 import type { Catalog } from "./display"
 import { ExploreFilters } from "./ExploreFilters"
-import { ArrowUpRight, ChevronDown, Funnel, LayoutGrid, List, Search, SortIcon } from "./icons"
+import { Feedback } from "./Feedback"
+import { ChevronDown, Funnel, LayoutGrid, List, Search, SortIcon } from "./icons"
+import { Link } from "./Link"
 import type { ExploreState } from "./useExplore"
 import { useNarrow } from "./useNarrow"
+import { coursePath, go } from "./usePage"
 
 export function Explore({ school, catalog, state }: { school: School; catalog: Catalog; state: ExploreState }) {
   const small = useNarrow(767)
@@ -50,9 +54,7 @@ export function Explore({ school, catalog, state }: { school: School; catalog: C
 
         <footer>
           {catalog.disclaimer && <p>{catalog.disclaimer}</p>}
-          {catalog.feedbackUrl && (
-            <p className="feedback">Looks inaccurate? <a href={catalog.feedbackUrl} target="_blank" rel="noreferrer">Suggest an edit <ArrowUpRight /></a></p>
-          )}
+          <Feedback catalog={catalog} />
         </footer>
       </main>
     </div>
@@ -62,7 +64,7 @@ export function Explore({ school, catalog, state }: { school: School; catalog: C
 function CourseBox({ course: c }: { course: Listing }) {
   return (
     <li className="course-box">
-      <h2>{c.name}</h2>
+      <h2><Link className="cover" to={coursePath(slugOf(c.name))}>{c.name}</Link></h2>
       <p>{c.summary}</p>
       <div className="course-facts">
         <span className={c.semesters === 1 ? "unusual" : ""}>{c.semesters === 1 ? "1 semester" : "Full year"}</span>
@@ -81,8 +83,8 @@ function CourseTable({ courses, catalog }: { courses: Listing[]; catalog: Catalo
       </thead>
       <tbody>
         {courses.map((c) => (
-          <tr key={c.name}>
-            <td>{c.name}</td>
+          <tr key={c.name} onClick={() => go(coursePath(slugOf(c.name)))}>
+            <td><Link className="quiet" to={coursePath(slugOf(c.name))}>{c.name}</Link></td>
             <td className="wide">{c.subject}</td>
             <td className="wide">{c.grades.map((g) => catalog.shortYears?.[g] ?? g).join(", ")}</td>
             <td className="wide">

@@ -7,14 +7,15 @@ interface State {
   session: Session
   toast: (Toast & { id: number }) | null
   clicks: number
+  shown: number   // toasts so far
 }
 
-type Event = Action | { type: "closeToast" } | { type: "clearCredits" } | { type: "reset" }
+type Event = (Action & { tell?: boolean }) | { type: "say"; message: string } | { type: "closeToast" } | { type: "clearCredits" } | { type: "reset" }
 
 const isFresh = (school: School, { plan }: Session) => JSON.stringify(plan) === JSON.stringify(start(school).plan)
 
 // the clicks that aren't a single engine action
-function handle(school: School, session: Session, event: Exclude<Event, { type: "closeToast" }>): Result {
+function handle(school: School, session: Session, event: Exclude<Event, { type: "closeToast" | "say" }>): Result {
   if (event.type === "clearCredits") return clearCredits(school, session)
   if (event.type === "reset") {
     return { session: { ...start(school), undo: session.plan }, toast: { kind: "info", message: "Plan reset", undo: true } }
@@ -35,12 +36,13 @@ function clearCredits(school: School, before: Session): Result {
 
 function open(school: School): State {
   const saved = loadPlan(school)
-  if (!saved) return { session: start(school), toast: null, clicks: 0 }
+  if (!saved) return { session: start(school), toast: null, clicks: 0, shown: 0 }
   const message = "Some courses changed since your last visit, check your plan"
   return {
     session: { plan: saved.plan, undo: null },
     toast: saved.lostSome ? { kind: "info", message, undo: false, id: 0 } : null,
     clicks: 0,
+    shown: 0,
   }
 }
 
@@ -48,16 +50,19 @@ export function usePlanner(school: School) {
   const [state, dispatch] = useReducer(
     (state: State, event: Event): State => {
       if (event.type === "closeToast") return { ...state, toast: null }
+      const shown = state.shown + 1
+      if (event.type === "say") return { ...state, shown, toast: { kind: "info", message: event.message, undo: false, id: shown } }
       // already reset, so leave everything alone. a double click would lose the undo otherwise
       if (event.type === "reset" && isFresh(school, state.session)) return state
       const { session, toast } = handle(school, state.session, event)
-      const clicks = state.clicks + 1
       // the add panel can cover the plan, so say where it went
-      const added: Toast | null =
-        event.type === "addElective" ? { kind: "info", message: `Added to ${event.year.toLowerCase()} year`, undo: false } : null
+      const done: Toast | null =
+        event.type === "addElective" ? { kind: "info", message: `Added to ${event.year.toLowerCase()} year`, undo: false }
+        : event.type === "removeElective" && event.tell ? { kind: "info", message: `Removed from ${event.year.toLowerCase()} year`, undo: false }
+        : null
       // every click replaces the last toast, so there's never an old undo button around
-      const next = toast ?? added
-      return { session, toast: next && { ...next, id: clicks }, clicks }
+      const next = toast ?? done
+      return { session, toast: next && { ...next, id: shown }, clicks: state.clicks + 1, shown }
     },
     school,
     open,

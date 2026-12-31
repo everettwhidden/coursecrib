@@ -12,6 +12,10 @@ export interface Listing {
   isElective: boolean
   credit: string      // "Core", "Major" or "Elective"
   majors: string[]    // majors that require it
+  requiredIn: { year: string; majors: string[] }[]   // same majors, by the year they take it
+  credits: number
+  links: { label: string; url: string; tip?: string }[]
+  notAClass?: boolean // like a lunch period, never suggested
 }
 
 export const TYPES = ["AP", "Elective", "Non-elective"]

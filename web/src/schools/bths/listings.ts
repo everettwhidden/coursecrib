@@ -6,7 +6,10 @@ import listsJson from "./data/lists.json"
 
 function toListing(name: string): Listing {
   const info = COURSE_INFO[name]!
-  const majors = Object.keys(MAJOR_INFO).filter((m) => MAJOR_INFO[m]!.Junior.includes(name) || MAJOR_INFO[m]!.Senior.includes(name))
+  const requiredIn = (["Junior", "Senior"] as const)
+    .map((year) => ({ year, majors: Object.keys(MAJOR_INFO).filter((m) => MAJOR_INFO[m]![year].includes(name)) }))
+    .filter((r) => r.majors.length)
+  const majors = Object.keys(MAJOR_INFO).filter((m) => requiredIn.some((r) => r.majors.includes(m)))
   // what kind of credit it is, not whether you have to take it. the core list is hand picked so it wins
   const credit = listsJson.coreCourses.includes(name) ? "Core" : info.isElective ? "Elective" : majors.length ? "Major" : "Core"
   return {
@@ -21,6 +24,10 @@ function toListing(name: string): Listing {
     isElective: info.isElective,
     credit,
     majors,
+    requiredIn,
+    credits: info.credits,
+    links: majors.filter((m) => MAJOR_INFO[m]!.url).map((m) => ({ label: `${m} description`, url: MAJOR_INFO[m]!.url, tip: "Go to Brooklyn Tech website" })),
+    notAClass: name === "Lunch",
   }
 }
 

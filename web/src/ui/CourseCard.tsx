@@ -1,7 +1,10 @@
 import type { Card } from "../engine/cards"
+import { slugOf } from "../engine/coursePage"
 import type { Course } from "../engine/types"
 import type { Kind } from "./display"
 import { ChevronDown, Plus, X } from "./icons"
+import { Link } from "./Link"
+import { coursePath } from "./usePage"
 import type { Dispatch } from "./usePlanner"
 
 interface Props {
@@ -10,12 +13,13 @@ interface Props {
   course?: Course   // missing for a free period
   kind: Kind
   hint?: string
+  linked: boolean   // clicking it opens the course's page. ones with a dropdown open that instead
   dispatch: Dispatch
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
-export function CourseCard({ card, year, course, kind, hint, dispatch }: Props) {
+export function CourseCard({ card, year, course, kind, hint, linked, dispatch }: Props) {
   const { course: name, dropdown, toggle, slot } = card
   const half = course?.oneSemester
   // trades days with another class, so it only takes up one of its periods. the tooltip explains it
@@ -35,7 +39,8 @@ export function CourseCard({ card, year, course, kind, hint, dispatch }: Props) 
   return (
     <div className={off ? `${size} off` : size} style={{ background: kind.color }} title={hint}>
       <span className="card-title">
-        {dropdown ? <>{start}<span className="with-arrow">{lastWord}<ChevronDown /></span></> : name}
+        {dropdown ? <>{start}<span className="with-arrow">{lastWord}<ChevronDown /></span></>
+          : linked ? <Link className="cover" to={coursePath(slugOf(name))}>{name}</Link> : name}
       </span>
       {!kind.last && <span>{kind.id}</span>}
       {course && <span>{plural(periods, "period")}{half && ", 1 semester"}</span>}

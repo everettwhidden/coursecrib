@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react"
+import { slugOf } from "../engine/coursePage"
 import { countAps, countPeriods, coursesIn, electivesFor } from "../engine/plan"
 import type { Plan, School } from "../engine/types"
 import type { Display } from "./display"
+import { Link } from "./Link"
 import { TagPicker } from "./TagPicker"
+import { coursePath } from "./usePage"
 import type { Dispatch } from "./usePlanner"
 
 interface Props {
@@ -70,7 +73,7 @@ export function AddPanel({ school, display, plan, year, onYear, onClose, dispatc
             {shown.map(({ course, blocked }) => (
               <li key={course} className={blocked ? "dimmed" : ""}>
                 <div className="row">
-                  <strong>{course}</strong>
+                  <strong>{display.catalog ? <Link className="quiet" to={coursePath(slugOf(course))}>{course}</Link> : course}</strong>
                   {blocked
                     ? <span className="dim">{blocked}</span>
                     : <button className="link" aria-label={`Add ${course}`} onClick={() => dispatch({ type: "addElective", course, year })}>Add</button>}

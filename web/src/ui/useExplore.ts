@@ -22,6 +22,8 @@ export function useExplore() {
       [group]: f[group].includes(option) ? f[group].filter((o) => o !== option) : [...f[group], option],
     })),
     clear: (group: keyof Filters) => setFilters((f) => ({ ...f, [group]: [] })),
+    // from a course page: just this, nothing else narrowing the list
+    showOnly: (group: keyof Filters, option: string) => { setFilters({ ...NO_FILTERS, [group]: [option] }); setOrder(ORDERS[0]!); setSearch("") },
     clearAll: () => { setFilters(NO_FILTERS); setOrder(ORDERS[0]!) },
     switchView: () => setView(view === "rows" ? "grid" : "rows"),
     toggleSidebar: () => setSidebar({ phone, open: !open }),

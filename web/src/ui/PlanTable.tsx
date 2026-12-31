@@ -40,7 +40,7 @@ export function PlanTable({ school, display, plan, addingTo, onAdd, dispatch }: 
               {cards.map((card) => (
                 <CourseCard
                   key={card.key} card={card} year={year} course={catalog[card.course]} dispatch={dispatch}
-                  kind={kindOf(display.kindOf(card, plan))} hint={display.hint?.(card.course, [...courses])}
+                  linked={!!display.catalog} kind={kindOf(display.kindOf(card, plan))} hint={display.hint?.(card.course, [...courses])}
                 />
               ))}
             </div>

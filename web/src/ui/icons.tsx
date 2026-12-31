@@ -132,3 +132,18 @@ export const TelescopeFilled = () => (
     </g>
   </Icon>
 )
+
+export const ArrowLeft = () => (
+  <Icon>
+    <path d="m12 19-7-7 7-7" />
+    <path d="M19 12H5" />
+  </Icon>
+)
+
+export const Share = () => (
+  <Icon>
+    <path d="M12 2v13" />
+    <path d="m16 6-4-4-4 4" />
+    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+  </Icon>
+)

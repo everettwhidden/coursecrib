@@ -29,6 +29,9 @@ export const exampleDisplay: Display = {
         isElective,
         credit: isElective ? "Elective" : majors.length ? "Major" : "Core",
         majors,
+        requiredIn: majors.length ? [{ year: "Upper", majors }] : [],
+        credits: 1,
+        links: [],
       }
     }),
   },
