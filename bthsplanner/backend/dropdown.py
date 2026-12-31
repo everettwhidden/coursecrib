@@ -60,23 +60,17 @@ class DropdownOptions(PlannerState):
     
     @rx.var
     def j_his_opts(self) -> list[str]:
-        if self.has_econ_gov_conflict:
+        if not self.pre_credits.get("US History", False):
+            # still need us history, so gov, econ and free periods have to wait
+            opts = ["AP US History", "Regents US History", "AP African American Studies"]
+        elif self.has_econ_gov_conflict:
             # finance, macro/micro covers econ so gov can go junior or senior year
-            opts = ["AP US History", "Regents US History", "Participation in Government", "AP African American Studies", "None (free period, gov senior year)"]
+            opts = ["AP US History", "Participation in Government", "AP African American Studies", "None (free period, gov senior year)"]
         elif self.has_gov_conflict:
             # law & society, gov is covered by the major so econ is the junior pick
-            opts = ["AP US History", "Regents US History", "Economics", "AP African American Studies", "None (free period, econ senior year)"]
+            opts = ["AP US History", "Economics", "AP African American Studies", "None (free period, econ senior year)"]
         else:
-            opts = ["AP US History", "Regents US History", "Participation in Government", "AP African American Studies", "None (free period, econ senior year)"]
-
-        if not self.pre_credits.get("US History", False):
-            # i.e. not finance major
-            if self.major_covers != {"econ"}:
-                opts = [o for o in opts if o not in ("Participation in Government", "Economics", "None (free period, econ senior year)")]
-            else:
-                opts = [o for o in opts if o not in ("Economics", "None (free period, gov senior year)")]
-        else:
-            opts = [o for o in opts if o != "Regents US History"]
+            opts = ["AP US History", "Participation in Government", "AP African American Studies", "None (free period, econ senior year)"]
 
         prior = self._courses_before("Junior")
         return _filter(opts, self.j_his, self.junior_ap_count, prior)

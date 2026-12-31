@@ -109,3 +109,22 @@ def test_junior_gov_is_not_repeated_senior_year(name, senior_pick):
     courses, dropdowns = in_year(planner, "Senior")
     assert not GOV & set(courses)
     assert "change_sn_his" not in dropdowns
+
+
+US_HISTORY = {"AP US History", "Regents US History", "AP African American Studies"}
+
+
+@pytest.mark.parametrize("name", MAJORS)
+def test_junior_history_without_the_credit_is_only_us_history(name):
+    _, dropdowns = in_year(plan_after(major(name))[0], "Junior")
+    assert set(dropdowns["change_j_his"]["options"]) == US_HISTORY
+
+
+@pytest.mark.parametrize("name, extra", [
+    ("Chemistry", {"Participation in Government", "None (free period, econ senior year)"}),
+    ("Finance", {"Participation in Government", "None (free period, gov senior year)"}),
+    ("Law & Society", {"Economics", "None (free period, econ senior year)"}),
+])
+def test_junior_history_with_the_credit_opens_gov_and_econ(name, extra):
+    _, dropdowns = in_year(plan_after(major(name), credit(USH))[0], "Junior")
+    assert set(dropdowns["change_j_his"]["options"]) == {"AP US History", "AP African American Studies"} | extra

@@ -286,8 +286,8 @@ SEQUENCES = {
     "senior free period moves econ to junior year": [
         credit(USH), ["change_j_his", "AP US History"], ["change_sn_his", "None (free period, econ junior year)"], UNDO],
     "finance gov moves between years": [
-        major("Finance"), ["change_j_his", "Participation in Government"], ["change_j_his", "AP US History"], UNDO,
-        credit(USH), ["change_j_his", "None (free period, gov senior year)"],
+        major("Finance"), credit(USH), ["change_j_his", "AP US History"], ["change_j_his", "Participation in Government"],
+        ["change_j_his", "None (free period, gov senior year)"],
         ["change_sn_his", "None (free period, gov junior year)"], UNDO],
     "law and society econ moves between years": [
         major("Law & Society"), credit(USH), ["change_j_his", "None (free period, econ senior year)"],
@@ -312,7 +312,8 @@ SEQUENCES = {
         major("Applied Mathematics"), ["change_j_eng", "AP English Language & Composition"],
         add("Band", "Junior"), credit(GEO), UNDO],
     "finance with a senior gov ap and junior gov": [
-        major("Finance"), ["change_sn_his", "AP US Government"], ["change_j_his", "Participation in Government"]],
+        major("Finance"), credit(USH), ["change_j_his", "AP US History"],
+        ["change_sn_his", "AP US Government"], ["change_j_his", "Participation in Government"]],
     "senior math elective picked as the math class": [
         credit(GEO), major("Media Communications"), add("Linear Algebra", "Senior"),
         ["change_sn_math", "Linear Algebra"], UNDO],
