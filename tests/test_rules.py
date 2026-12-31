@@ -196,3 +196,10 @@ def test_applied_math_senior_card_matches_what_counts(actions, expected):
     counted = set(in_year(planner, "Senior")[0])
     calcs = {"AP Calculus BC", "Multivariable Calculus"}
     assert shown & calcs == counted & calcs == {expected}
+
+
+@pytest.mark.parametrize("name", ["Applied Mathematics", "LIU Pharmacy", "Finance"])
+def test_switching_major_turns_senior_math_back_on(name):
+    # applied math and liu have no +/x button, so off would be stuck off
+    planner, _ = plan_after(credit(GEO), ["toggle_sn_math"], major(name))
+    assert "Multivariable Calculus" in in_year(planner, "Senior")[0]
