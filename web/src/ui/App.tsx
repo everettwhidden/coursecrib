@@ -5,14 +5,15 @@ import { CoursePage } from "./CoursePage"
 import type { Display } from "./display"
 import { Explore } from "./Explore"
 import { Help } from "./Help"
-import { Info, InfoFilled, MapIcon, Moon, Sun, Telescope, TelescopeFilled } from "./icons"
+import { Home } from "./Home"
+import { House, HouseFilled, Info, InfoFilled, MapIcon, Moon, Sun, Telescope, TelescopeFilled } from "./icons"
 import { Link } from "./Link"
 import { PlanBar } from "./PlanBar"
 import { PlanTable } from "./PlanTable"
 import { loadTheme, saveTheme } from "./storage"
 import { ToastBar } from "./ToastBar"
 import { useExplore } from "./useExplore"
-import { EXPLORE, HELP, PLAN, usePage } from "./usePage"
+import { EXPLORE, HELP, HOME, PLAN, usePage } from "./usePage"
 import { usePlanner } from "./usePlanner"
 
 const startsDark = () => {
@@ -37,19 +38,22 @@ export function App({ school, display }: { school: School; display: Display }) {
     saveTheme(dark ? "light" : "dark")
   }
 
-  const { catalog, help } = display
+  const { catalog, help, home } = display
   const exploring = catalog && path === EXPLORE
   const onCourse = catalog && slug !== null
   const helping = !!help && path === HELP
-  const planning = !exploring && !onCourse && !helping
+  const atHome = !!home && path === HOME
+  const planning = !exploring && !onCourse && !helping && !atHome
 
   return (
     <>
       <header className="top-nav">
-        <span className="brand">CourseCrib</span>
+        {home ? <Link className="brand" to={HOME}>CourseCrib</Link> : <span className="brand">CourseCrib</span>}
         {(catalog || help) && (
           <nav className="nav-tabs">
-            <Link to={PLAN} aria-current={planning ? "page" : undefined}><MapIcon />Plan</Link>
+            {/* phones only, on bigger screens it's the logo */}
+            {home && <Link className="home-tab" to={HOME} aria-current={atHome ? "page" : undefined}>{atHome ? <HouseFilled /> : <House />}Home</Link>}
+            <Link className="plan-tab" to={PLAN} aria-current={planning ? "page" : undefined}><MapIcon />Plan</Link>
             {catalog && (
               <Link to={EXPLORE} aria-current={exploring ? "page" : undefined}>
                 {exploring ? <TelescopeFilled /> : <Telescope />}Explore
@@ -63,6 +67,7 @@ export function App({ school, display }: { school: School; display: Display }) {
         </button>
       </header>
 
+      {atHome && <Home text={home} dark={dark} hasExplore={!!catalog} />}
       {exploring && <Explore school={school} catalog={catalog} state={explore} />}
       {onCourse && <CoursePage key={slug} school={school} catalog={catalog} slug={slug} plan={plan} explore={explore} dispatch={dispatch} />}
 

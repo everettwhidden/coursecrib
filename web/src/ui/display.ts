@@ -23,6 +23,18 @@ export interface HelpGroup {
   items: { question: string; answer: string; list?: [label: string, text: string][] }[]
 }
 
+// text with links in it
+export type RichText = (string | { text: string; url: string })[]
+
+export interface HomeText {
+  title: string
+  tagline: string
+  drawing: { light: string; dark: string }   // image urls
+  about: { text: string; by: string }
+  helpOut: { text: string; items: { question: string; answer: RichText }[] }
+  footer: { note: string; links: { text: string; url: string }[] }
+}
+
 export interface Display {
   kinds: Kind[]   // cards show up in this order
   kindOf: (card: Card, plan: Plan) => string
@@ -35,4 +47,5 @@ export interface Display {
   subject?: (course: string) => string
   catalog?: Catalog   // no catalog = no explore page
   help?: HelpGroup[]
+  home?: HomeText     // no home = the plan is the first page
 }

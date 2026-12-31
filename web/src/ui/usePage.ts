@@ -2,13 +2,13 @@
 import { useSyncExternalStore } from "react"
 import { flushSync } from "react-dom"
 
+export const HOME = "/"
 export const PLAN = "/plan"
 export const EXPLORE = "/explore"
 export const HELP = "/help"
 const COURSE = "/course/"
 
-// the plan is also the home page for now
-const read = () => location.pathname.replace(/\/+$/, "") || PLAN
+const read = () => location.pathname.replace(/\/+$/, "") || HOME
 const subscribe = (update: () => void) => {
   addEventListener("popstate", update)   // back and forward
   return () => removeEventListener("popstate", update)
