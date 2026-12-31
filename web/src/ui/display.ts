@@ -32,7 +32,7 @@ export interface HomeText {
   drawing: { light: string; dark: string }   // image urls
   about: { text: string; by: string }
   helpOut: { text: string; items: { question: string; answer: RichText }[] }
-  footer: { note: string; links: { text: string; url: string }[] }
+  footer: { note: string; links: { text: string; url: string; logo?: "github" | "linkedin" }[] }
 }
 
 export interface Display {

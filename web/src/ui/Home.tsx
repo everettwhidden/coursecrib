@@ -1,9 +1,12 @@
 import type { HomeText } from "./display"
 import { Link } from "./Link"
+import { LOGOS } from "./logos"
 import { Question } from "./Question"
 import { EXPLORE, PLAN } from "./usePage"
 
-const Outside = ({ text, url }: { text: string; url: string }) => <a href={url} target="_blank" rel="noreferrer">{text}</a>
+const Outside = ({ text, url, logo }: { text: string; url: string; logo?: keyof typeof LOGOS }) => (
+  <a href={url} target="_blank" rel="noreferrer">{logo && LOGOS[logo]}{text}</a>
+)
 
 export function Home({ text, dark, hasExplore }: { text: HomeText; dark: boolean; hasExplore: boolean }) {
   const { about, helpOut, footer } = text
