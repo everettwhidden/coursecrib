@@ -4,8 +4,8 @@
    setting color-scheme straight from js breaks in the build, vite rewrites light-dark() */
 :root {
   color-scheme: light dark;
-  --page: light-dark(#fbfbf8, #202020);
-  --surface: light-dark(#ffffff, #292929);
+  --page: light-dark(#fbfbf8, #1b1a19);
+  --surface: light-dark(#ffffff, #202020);
   --text: light-dark(#050505, #fafafa);
   --dim: light-dark(rgb(35 36 39), rgb(220 220 220));
   --border: light-dark(#e2e5ee, #3e3e3e);
@@ -366,7 +366,8 @@ main.home { display: block; padding: 0; font-size: 17px; line-height: 27.5px; co
 .home-row { display: grid; grid-template-columns: 3fr 4fr; gap: 96px; padding: 50px max(24px, 50% - 516px) 112px; }
 .home .question button { padding-inline: 0; font-size: 17px; line-height: 24px; color: var(--text); }
 .home .answer-text { padding-inline: 0; color: inherit; }
-.home .answer-text a { text-underline-offset: 3px; }
+.home .answer-text a { text-decoration: none; }
+.home .answer-text a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .home > footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 18px 24px; font-size: 14px; border-top: 1px solid var(--border); }
 .home > footer span { display: flex; gap: 24px; }
 .home > footer a { display: flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }

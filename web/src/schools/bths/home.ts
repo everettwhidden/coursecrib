@@ -23,7 +23,7 @@ export const bthsHome: HomeText = {
         answer: ["Missing class, wrong information, or whatever else you find. ", { text: "Submit a request", url: bthsCatalog.feedbackUrl! }, " and I'll fix it."],
       },
       {
-        question: "Help build",
+        question: "Fix it yourself",
         answer: ["CourseCrib is open source and open to contributions. Check out the repository at ", { text: "github.com/everettwhidden/coursecrib", url: REPO }, "."],
       },
       {
