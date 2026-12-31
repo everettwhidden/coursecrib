@@ -13,7 +13,7 @@ const SUBJECT_KINDS: Record<string, string> = {
 
 export const bthsDisplay: Display = {
   kinds: [
-    { id: "English", color: "light-dark(#bd9b50, #9c7516)" },
+    { id: "English", color: "light-dark(#dfae5a, #9c7516)" },
     { id: "Social Studies", color: "light-dark(#957cba, #674ea0)" },
     { id: "Math", color: "light-dark(#588fbb, #2662a0)" },
     { id: "Science", color: "light-dark(#75a369, #507630)" },
