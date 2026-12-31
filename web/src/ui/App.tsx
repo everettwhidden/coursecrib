@@ -5,26 +5,35 @@ import type { Display } from "./display"
 import { Moon, Sun } from "./icons"
 import { PlanBar } from "./PlanBar"
 import { PlanTable } from "./PlanTable"
+import { loadTheme, saveTheme } from "./storage"
 import { ToastBar } from "./ToastBar"
 import { usePlanner } from "./usePlanner"
 
-const prefersDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches
+const startsDark = () => {
+  const saved = loadTheme()
+  return saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches
+}
 
 export function App({ school, display }: { school: School; display: Display }) {
   const { plan, toast, dispatch } = usePlanner(school)
   const [addingTo, setAddingTo] = useState<string | null>(null)
-  const [dark, setDark] = useState(prefersDark)
+  const [dark, setDark] = useState(startsDark)
   const note = display.majorNote?.(plan.major)
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light"
   }, [dark])
 
+  const switchTheme = () => {
+    setDark(!dark)
+    saveTheme(dark ? "light" : "dark")
+  }
+
   return (
     <>
       <header className="top-nav">
         <span className="brand">CourseCrib</span>
-        <button className="theme-btn" onClick={() => setDark(!dark)} aria-label={dark ? "Light mode" : "Dark mode"}>
+        <button className="theme-btn" onClick={switchTheme} aria-label={dark ? "Light mode" : "Dark mode"}>
           {dark ? <Sun /> : <Moon />}
         </button>
       </header>

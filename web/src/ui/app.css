@@ -54,6 +54,8 @@ main { flex: 1; min-width: 0; padding: 16px 24px 80px; display: grid; grid-templ
 /* ---------- major, language and credits ---------- */
 
 .plan-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: 25px; min-height: 36px; }
+.reset { height: 32px; margin-left: auto; padding: 0 14px; font-weight: 600; color: #fff; background: light-dark(#c4414f, #a93f4c); border: 0; border-radius: 5px; }
+.reset:hover { filter: brightness(1.12); }
 .bar-item { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0; border: 0; background: none; text-align: left; }
 .bar-label { color: var(--dim); white-space: nowrap; }
 .bar-value { display: flex; align-items: center; gap: 5px; font-weight: 600; }

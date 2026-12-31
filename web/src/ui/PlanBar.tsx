@@ -31,6 +31,7 @@ export function PlanBar({ school, display, plan, dispatch }: Props) {
           onClear={() => dispatch({ type: "clearCredits" })}
         />
       </div>
+      <button className="reset" onClick={() => dispatch({ type: "reset" })}>Reset</button>
     </div>
   )
 }

@@ -9,7 +9,18 @@ interface State {
   clicks: number
 }
 
-type Event = Action | { type: "closeToast" } | { type: "clearCredits" }
+type Event = Action | { type: "closeToast" } | { type: "clearCredits" } | { type: "reset" }
+
+const isFresh = (school: School, { plan }: Session) => JSON.stringify(plan) === JSON.stringify(start(school).plan)
+
+// the clicks that aren't a single engine action
+function handle(school: School, session: Session, event: Exclude<Event, { type: "closeToast" }>): Result {
+  if (event.type === "clearCredits") return clearCredits(school, session)
+  if (event.type === "reset") {
+    return { session: { ...start(school), undo: session.plan }, toast: { kind: "info", message: "Plan reset", undo: true } }
+  }
+  return act(school, session, event)
+}
 
 // takes every credit off in one step, so one undo brings them all back
 function clearCredits(school: School, before: Session): Result {
@@ -37,7 +48,9 @@ export function usePlanner(school: School) {
   const [state, dispatch] = useReducer(
     (state: State, event: Event): State => {
       if (event.type === "closeToast") return { ...state, toast: null }
-      const { session, toast } = event.type === "clearCredits" ? clearCredits(school, state.session) : act(school, state.session, event)
+      // already reset, so leave everything alone. a double click would lose the undo otherwise
+      if (event.type === "reset" && isFresh(school, state.session)) return state
+      const { session, toast } = handle(school, state.session, event)
       const clicks = state.clicks + 1
       // the add panel can cover the plan, so say where it went
       const added: Toast | null =

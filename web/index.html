@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/src/schools/bths/favicon.png" />
+    <script>
+      // before anything draws, so the wrong colors don't flash. App.tsx takes over from here
+      try {
+        const theme = localStorage.getItem("theme")
+        if (theme) document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
     <title>Course Planner</title>
   </head>
   <body>

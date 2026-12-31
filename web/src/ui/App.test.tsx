@@ -158,3 +158,27 @@ test("credits move between the list and the box, and clearing them can be undone
   click(screen.getByRole("button", { name: "Remove Garden Lab" }))
   expect(box("none")).toBeTruthy()
 })
+
+test("reset clears everything and can be undone", () => {
+  click(screen.getByRole("button", { name: "Reset" }))   // nothing to reset yet
+  expect(screen.getByRole("status").textContent).toBe("")
+  addToUpper("Kite Club")
+  fireEvent.change(screen.getByLabelText("Major"), { target: { value: "Rocketry" } })
+  addToUpper("Kite Club")
+  click(screen.getByRole("button", { name: "Reset" }))
+  expect(upper().queryByText("Kite Club")).toBeNull()
+  expect(screen.getByLabelText<HTMLSelectElement>("Major").value).toBe("Beekeeping")
+  click(screen.getByRole("button", { name: "Reset" }))   // again, shouldn't lose the undo
+
+  click(screen.getByRole("button", { name: "Undo" }))
+  expect(upper().getByText("Kite Club")).toBeTruthy()
+  expect(screen.getByLabelText<HTMLSelectElement>("Major").value).toBe("Rocketry")
+})
+
+test("light or dark is remembered once it's picked", () => {
+  expect(localStorage.getItem("theme")).toBeNull()
+  click(screen.getByRole("button", { name: "Dark mode" }))
+  refresh()
+  expect(document.documentElement.dataset.theme).toBe("dark")
+  expect(screen.getByRole("button", { name: "Light mode" })).toBeTruthy()
+})
