@@ -39,7 +39,9 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
   canvas.height = (height + TOP + PAD) * SCALE
   ctx.scale(SCALE, SCALE)
 
-  const text = colorOf("var(--text)"), dim = colorOf("var(--dim)"), border = colorOf("var(--border)"), full = colorOf("var(--error)")
+  const text = colorOf("var(--text)"), dim = colorOf("var(--dim)"), border = colorOf("var(--line)"), full = colorOf("var(--error)")
+  const surface = colorOf("var(--surface)"), soft = colorOf("var(--soft)")
+  const edge = colorOf("var(--edge)"), quietLine = colorOf("var(--quiet-line)")
   const box = (x: number, y: number, w: number, h: number, color: string) => {
     ctx.fillStyle = color
     ctx.beginPath()
@@ -63,7 +65,7 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
   write(`${data.major} major`, PAD, PAD + 49, dim)
 
   box(PAD, TOP - 1, width + 1, height + 2, border)
-  box(PAD + 1, TOP, width - 1, height, colorOf("var(--surface)"))
+  box(PAD + 1, TOP, width - 1, height, surface)
 
   years.forEach((year, i) => {
     const x = PAD + i * COLUMN
@@ -88,12 +90,20 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
     year.rows.forEach((row, r) => {
       row.forEach((course, n) => {
         const cardX = x + 4 + n * (course.width + 6)
-        box(cardX, y + 1.5, course.width, heights[r]! - 3, colorOf(course.kind.color))
+        const quiet = course.kind.last, ink = quiet ? soft : "#fff"
+        box(cardX, y + 1.5, course.width, heights[r]! - 3, quiet ? surface : colorOf(course.kind.color))
+        // the border sits inside the card, so it starts half its width in
+        const thick = quiet ? 1 : 2
+        ctx.strokeStyle = quiet ? quietLine : edge
+        ctx.lineWidth = thick
+        ctx.beginPath()
+        ctx.roundRect(cardX + thick / 2, y + 1.5 + thick / 2, course.width - thick, heights[r]! - 3 - thick, 5 - thick / 2)
+        ctx.stroke()
         font(700, 13)
-        course.lines.forEach((words, l) => write(words, cardX + 9.5, y + 20 + l * LINE, "#fff"))
+        course.lines.forEach((words, l) => write(words, cardX + 9.5, y + 20 + l * LINE, ink))
         font(400, 11.5)
         const under = [...(course.kind.last ? [] : [course.kind.id]), plural(course.periods, "period")]
-        under.forEach((words, l) => write(words, cardX + 9.5, y + 20 + (course.lines.length + l) * LINE, "#fff"))
+        under.forEach((words, l) => write(words, cardX + 9.5, y + 20 + (course.lines.length + l) * LINE, ink))
       })
       y += heights[r]!
     })

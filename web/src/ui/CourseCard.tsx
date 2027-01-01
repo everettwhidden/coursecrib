@@ -40,7 +40,7 @@ export function CourseCard({ card, year, course, kind, hint, linked, dispatch }:
   const start = name.slice(0, -lastWord.length)
 
   return (
-    <div className={`${size}${off ? " off" : ""}${split ? " split" : ""}`} style={{ background: kind.color }} title={hint}>
+    <div className={`${size}${off ? " off" : ""}${split ? " split" : ""}${kind.last ? " plain" : ""}`} style={kind.last ? undefined : { background: kind.color }} title={hint}>
       <span className="card-title">
         {dropdown ? <>{start}<span className="with-arrow">{lastWord}<ChevronDown /></span></>
           : linked ? <Link className="cover" to={coursePath(slugOf(name))}>{name}</Link> : name}

@@ -5,9 +5,9 @@ import type { Plan } from "../engine/types"
 
 export interface Kind {
   id: string      // also the small label on the card
-  color: string   // any css color, white text goes on it
+  color: string   // any css color, white text goes on it. last ones only use it in the spreadsheet
   major?: boolean // counts toward the major, gets a * in the pdf
-  last?: boolean  // sits under the add button and skips the label, like lunch
+  last?: boolean  // sits under the add button, skips the label and has no color, like lunch
 }
 
 // everything on the explore page
