@@ -2,7 +2,7 @@
 import type { PlanData } from "./planData"
 
 const SCALE = 2   // so it's sharp on phones and when printed
-const PAD = 32, TOP = 100, COLUMN = 290, HEADER = 54, SEMESTERS = 26, LINE = 15
+const PAD = 32, TOP = 100, COLUMN = 290, HEADER = 54, LINE = 15
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
@@ -34,7 +34,7 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
     Math.max(66, ...years.flatMap((y) => (y.rows[i] ?? []).map((c) => (c.lines.length + (c.kind.last ? 1 : 2)) * LINE + 15))))
 
   const width = COLUMN * years.length
-  const height = HEADER + SEMESTERS + heights.reduce((a, b) => a + b, 0) + 4
+  const height = HEADER + heights.reduce((a, b) => a + b, 0) + 4
   canvas.width = (width + PAD * 2) * SCALE
   canvas.height = (height + TOP + PAD) * SCALE
   ctx.scale(SCALE, SCALE)
@@ -71,8 +71,6 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
     const x = PAD + i * COLUMN
     if (i) line(x, TOP, 1, height)
     line(x, TOP + HEADER, COLUMN, 1)
-    line(x, TOP + HEADER + SEMESTERS, COLUMN, 1)
-    line(x + COLUMN / 2, TOP + HEADER, 1, SEMESTERS)
 
     ctx.textAlign = "center"
     font(700, 15)
@@ -82,11 +80,8 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
     write(`${year.periods}/${periods} periods`, x + COLUMN / 2 - 42, TOP + 42, year.periods >= periods ? full : dim)
     write(`${year.aps}/${aps} APs`, x + COLUMN / 2 + 47, TOP + 42, year.aps >= aps ? full : dim)
     ctx.textAlign = "left"
-    font(600, 12.5)
-    write("1st sem", x + 12, TOP + HEADER + 18, text)
-    write("2nd sem", x + COLUMN / 2 + 12, TOP + HEADER + 18, text)
 
-    let y = TOP + HEADER + SEMESTERS + 2
+    let y = TOP + HEADER + 2
     year.rows.forEach((row, r) => {
       row.forEach((course, n) => {
         const cardX = x + 4 + n * (course.width + 6)

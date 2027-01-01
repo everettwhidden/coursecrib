@@ -53,7 +53,6 @@ export function PlanTable({ school, display, plan, addingTo, onAdd, dispatch }: 
                   <span className={aps >= limits.aps ? "full" : ""}>{aps}/{limits.aps} APs</span>
                 </p>
               </header>
-              <div className="semesters"><span>1st sem</span><span>2nd sem</span></div>
               {top.map(row)}
               {open > 0 && <div className="table-row"><button className="link add" onClick={() => onAdd(year)}>Add a course</button></div>}
               {bottom.map(row)}
