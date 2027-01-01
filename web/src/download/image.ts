@@ -21,17 +21,20 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
     return lines
   }
 
-  font(700, 13)
   const years = data.years.map((year) => ({
     ...year,
     rows: year.rows.map((row) => row.map((course) => {
       const width = course.oneSemester ? (COLUMN - 7 - 6) / 2 : COLUMN - 7
-      return { ...course, width, lines: wrap(course.name, width - 19) }
+      font(700, 13)
+      const lines = wrap(course.name, width - 19)
+      font(400, 11.5)
+      const length = plural(course.periods, "period") + (course.oneSemester ? ", 1 semester" : "")
+      return { ...course, width, lines, under: [...(course.kind.last ? [] : [course.kind.id]), ...wrap(length, width - 19)] }
     })),
   }))
   // a row is as tall as its tallest card in any year, so the years line up
   const heights = Array.from({ length: Math.max(...years.map((y) => y.rows.length)) }, (_, i) =>
-    Math.max(66, ...years.flatMap((y) => (y.rows[i] ?? []).map((c) => (c.lines.length + (c.kind.last ? 1 : 2)) * LINE + 15))))
+    Math.max(66, ...years.flatMap((y) => (y.rows[i] ?? []).map((c) => (c.lines.length + c.under.length) * LINE + 15))))
 
   const width = COLUMN * years.length
   const height = HEADER + heights.reduce((a, b) => a + b, 0) + 4
@@ -97,8 +100,7 @@ export async function planImage(data: PlanData, colorOf: (css: string) => string
         font(700, 13)
         course.lines.forEach((words, l) => write(words, cardX + 9.5, y + 20 + l * LINE, ink))
         font(400, 11.5)
-        const under = [...(course.kind.last ? [] : [course.kind.id]), plural(course.periods, "period")]
-        under.forEach((words, l) => write(words, cardX + 9.5, y + 20 + (course.lines.length + l) * LINE, ink))
+        course.under.forEach((words, l) => write(words, cardX + 9.5, y + 20 + (course.lines.length + l) * LINE, ink))
       })
       y += heights[r]!
     })
